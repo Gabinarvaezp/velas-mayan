@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velas de Mayan</title>
+<meta name="description" content="Tienda de velas hechas a mano en forma de cupcake con ositos y de corazón. Se arma la vela en una sola pantalla, con la vela siempre visible arriba mientras se escoge forma, colores, escarcha y olor a lavanda o vainilla, y el pedido se envía por WhatsApp. Incluye un taller con clave de dibujos donde la dueña ve sus pedidos, sube fotos que se ubican solas en el pedido del cliente, marca velas hechas, pagadas y entregadas, envía recibos y descarga la lista en Excel. Estilo alegre en rosado, verde y lavanda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--fd:"Fredoka","Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fb:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--bg:light-dark(#fff7f2,#1c1420);--card:light-dark(#fff,#2a1f2e);--ink:light-dark(#3a2620,#fbeef3);--soft:light-dark(#8a6f64,#c9b3bd);--pink:#e5539a;--pink2:light-dark(#ffe3ef,#46233c);--green:#2f6f5e;--lav:#6c4fb3;--sun:#ffcf3f;--line:light-dark(#f1e2d8,#41323f);--van:light-dark(#fff4dc,#3b3020);--vanT:light-dark(#9a6a10,#f0c86a);--lavB:light-dark(#f2ecff,#30284a);--lavT:light-dark(#6c4fb3,#c7b2ff);--hh:64px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:calc(var(--hh) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3,h4,h5{font-family:var(--fd);line-height:1.1;margin:0;font-weight:600;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}a.btn{font-family:var(--fb)}button{cursor:pointer}img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--lav);outline-offset:3px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 24px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:900;text-decoration:none;font-size:18px;box-shadow:0 5px 0 #b8357a;transition:transform .12s;text-align:center}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8357a}.btn.wa{background:#1fa855;box-shadow:0 5px 0 #13803f}.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--line)}.btn[aria-disabled=true]{opacity:.45}
+.hint{font-size:15px;color:var(--soft);margin:0;font-weight:700;text-align:center}.hint.left{text-align:left;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:30;height:var(--hh);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:8px;height:100%}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--fd);font-weight:700;font-size:21px;text-decoration:none;color:var(--ink);margin-right:auto;white-space:nowrap}
+.logo svg{width:36px;height:36px;flex:none}
+.hb{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:9px 15px;font-weight:900;font-size:15px;min-height:46px;text-decoration:none;white-space:nowrap}
+.hb.cart{background:var(--ink);color:var(--bg)}
+.hb.cart b{background:var(--pink);color:#fff;border-radius:99px;padding:0 8px;min-width:24px;text-align:center}
+.hb.may{background:var(--lav);color:#fff}
+.hb svg{width:20px;height:20px}
+.bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.18)}}
+@media(max-width:480px){.logo span{display:none}}
+</style>
+<header><div class="wrap">
+  <a class="logo" href="#inicio"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 90C20 68 6 52 6 33 6 19 17 9 30 9c9 0 16 5 20 13 4-8 11-13 20-13 13 0 24 10 24 24 0 19-14 35-44 57Z" fill="#e5539a"/><ellipse cx="50" cy="46" rx="20" ry="14" fill="#dff3ea"/><path d="M50 46V35" stroke="#3a2620" stroke-width="3" stroke-linecap="round"/><path d="M50 21c5 6 5 10 0 13-5-3-5-7 0-13Z" fill="#ffcf3f"/></svg><span>Velas de Mayan</span></a>
+  <a class="hb cart" id="cartBtn" href="#pedido">Mi pedido <b id="cartN">0</b></a>
+  <button class="hb may" type="button" id="soyMayan"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3Z" fill="#ffcf3f"/></svg>Soy Mayan</button>
+</div></header>
+
+<style>
+.hero{padding:22px 0 6px}
+.hcard{display:flex;align-items:center;gap:16px;max-width:760px;margin:0 auto}
+.hart{width:clamp(110px,26vw,190px);aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(90% 90% at 50% 35%,#4c9580,#2f6f5e 70%);position:relative;box-shadow:0 12px 30px rgba(47,111,94,.3)}
+.hart svg{position:absolute;width:62%;height:62%}
+.hart svg:first-child{left:4%;top:22%}.hart svg:last-child{right:4%;top:14%}
+.hcard h1{font-size:clamp(28px,6vw,50px);font-weight:700}
+.hcard h1 em{font-style:normal;color:var(--pink)}
+.hcard p{margin:8px 0 0;color:var(--soft);font-weight:700;font-size:clamp(16px,2.2vw,19px)}
+.hcard .pr{display:inline-block;margin-top:10px;background:var(--sun);color:#3a2620;font-family:var(--fd);font-weight:700;border-radius:999px;padding:6px 14px;font-size:18px}
+.sec{padding:26px 0}
+.sec h2{font-size:clamp(26px,4.5vw,38px);text-align:center}
+.sec .sub{text-align:center;color:var(--soft);font-weight:700;margin:6px 0 18px}
+/* velas listas */
+.ready{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1000px;margin:0 auto}
+@media(min-width:760px){.ready{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.rc{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 8px 22px rgba(120,60,90,.1);display:flex;flex-direction:column}
+.rc .im{aspect-ratio:1;display:grid;place-items:center}
+.rc .im img{width:100%;height:100%;object-fit:cover}
+.rc .im svg{width:72%;height:72%}
+.rc .im.vainilla{background:var(--van)}.rc .im.lavanda{background:var(--lavB)}
+.rc .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.rc b{font-family:var(--fd);font-weight:600;font-size:20px}
+.rc small{color:var(--soft);font-weight:700;font-size:14px;line-height:1.3;flex:1}
+.rc .btn{min-height:48px;font-size:16px;padding:8px 14px;width:100%}
+.rc .ch{border:0;background:none;color:var(--lavT);font-weight:900;font-size:14px;text-decoration:underline;min-height:40px}
+.fotos{max-width:1000px;margin:26px auto 0;text-align:center}
+.fotos summary{display:inline-flex;align-items:center;min-height:48px;padding:8px 18px;border-radius:999px;background:var(--card);box-shadow:0 0 0 2px var(--line);font-weight:900;cursor:pointer;list-style:none}
+.fotos summary::-webkit-details-marker{display:none}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+@media(min-width:700px){.fg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.fg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px}
+/* armador simple */
+.build{display:grid;gap:22px;max-width:640px;margin:0 auto;align-items:start}
+@media(min-width:1024px){.build{max-width:none;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px}}
+.wiz{background:var(--card);border-radius:30px;box-shadow:0 18px 40px rgba(200,80,120,.12);scroll-margin-top:calc(var(--hh) + 8px)}
+.pv{position:sticky;top:var(--top,var(--hh));z-index:4;background:var(--card);border-radius:30px 30px 0 0;box-shadow:0 10px 14px -12px rgba(0,0,0,.25)}
+.stage{position:relative;height:clamp(160px,28vw,270px);border-radius:30px 30px 0 0;overflow:hidden;display:grid;place-items:center;background:radial-gradient(90% 100% at 50% 35%,#4c9580 0%,#2f6f5e 60%,#255b4d 100%)}
+.stage.lavanda{background:radial-gradient(90% 100% at 50% 35%,#7d68b8 0%,#4f3f8a 60%,#3d3070 100%)}
+.stage::after{content:"";position:absolute;left:50%;bottom:9%;width:40%;height:8%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);border-radius:50%}
+.cv{position:absolute;inset:9% 0 11%;margin:auto;height:80%;aspect-ratio:1;z-index:1;animation:bob 3.4s ease-in-out infinite}
+.cv svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 8px rgba(0,0,0,.25))}
+.cv.pop svg{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{0%{transform:scale(.84)}100%{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.spk i{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;animation:tw 1.8s ease-in-out infinite;box-shadow:0 0 8px #fff}
+@keyframes tw{50%{opacity:1;transform:scale(1.3)}}
+.price,.smell{position:absolute;top:10px;z-index:2;border-radius:999px;font-weight:900;font-size:14px;line-height:1}
+.price{left:10px;background:var(--sun);color:#3a2620;padding:8px 12px;font-family:var(--fd);font-size:16px}
+.smell{right:10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#3a2620;padding:5px 12px 5px 6px}
+.smell svg{width:22px;height:22px}
+.pvn{margin:0;padding:10px 16px 12px;text-align:center;font-family:var(--fd);font-weight:600;font-size:clamp(17px,2.6vw,21px);line-height:1.2}
+.opts{padding:6px 16px 18px}
+.opt{padding:14px 0;border-bottom:2px solid var(--line)}
+.opt h4{font-size:19px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.opt h4 em{font-style:normal;font-family:var(--fb);font-weight:800;font-size:15px;color:var(--pink)}
+.opt h4 small{font-family:var(--fb);font-size:14px;color:var(--soft);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{border:3px solid var(--line);background:var(--bg);border-radius:20px;min-height:64px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--fd);font-weight:600;font-size:19px}
+.seg svg{width:44px;height:44px;flex:none}
+.seg .on{border-color:var(--pink);background:var(--pink2)}
+.seg .on.lavanda{border-color:var(--lav);background:var(--lavB)}.seg .on.vainilla{border-color:#d9a72b;background:var(--van)}
+.sw2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media(min-width:560px){.sw2{grid-template-columns:repeat(13,minmax(0,1fr))}}
+.sw2 .s{border:0;background:none;padding:0;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;min-height:40px}
+.sw2 .s i{width:100%;height:100%;max-width:46px;max-height:46px;border-radius:50%;display:block;box-shadow:inset 0 -5px 0 rgba(0,0,0,.13),0 0 0 2px var(--line)}
+.sw2 .s.on i{box-shadow:inset 0 -5px 0 rgba(0,0,0,.13),0 0 0 3px var(--card),0 0 0 6px var(--pink)}
+.sw2 .s.none i{background:repeating-linear-gradient(45deg,var(--line) 0 4px,var(--card) 4px 8px)}
+.sw2 .s.gl i{background-image:radial-gradient(circle,#fff 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.6px);background-size:10px 10px,7px 7px;background-position:0 0,4px 5px}
+.addrow{display:flex;gap:10px;align-items:center;margin-top:16px}
+.addrow .btn{flex:1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:900;font-size:15px}
+.field input,.opt input{font-size:17px;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:10px 14px;width:100%}
+.qty{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:999px;background:var(--bg);flex:none}
+.qty button{width:46px;height:52px;border:0;background:none;font-size:24px;font-weight:900}
+.qty span{min-width:26px;text-align:center;font-weight:900;font-size:20px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+/* hoja del pedido */
+.sheet{background:var(--card);border-radius:30px;padding:20px 14px 18px;box-shadow:0 18px 40px rgba(200,80,120,.12)}
+@media(min-width:1024px){.sheet{position:sticky;top:calc(var(--hh) + 16px)}}
+.sheet h2{font-size:clamp(26px,4vw,34px);text-align:center;font-weight:700}
+.sheet .sub{text-align:center;color:var(--soft);font-weight:700;margin:4px 0 14px;font-size:15px}
+.grp{border-radius:22px;overflow:hidden;margin-bottom:12px;background:var(--card);box-shadow:0 0 0 2px var(--line)}
+.grp .gh,.ord .gh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px}
+.grp .gh h4,.ord .gh h4{font-size:22px}
+.grp .gh span,.ord .gh span{font-weight:900;font-size:15px;white-space:nowrap}
+.row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;background:var(--card)}
+.row+.row{border-top:2px solid var(--line)}
+.tile{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;position:relative}
+.tile svg{width:54px;height:54px}
+.tile.vainilla{background:var(--van)}.tile.lavanda{background:var(--lavB)}
+.tile img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.row h5{font-family:var(--fd);font-size:19px;font-weight:600}
+.row p{margin:1px 0 5px;font-size:15px;font-weight:700;line-height:1.35}
+.row input.para{margin-top:8px;font-size:16px;min-height:44px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);padding:6px 10px;width:100%}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:13px}
+.pill.vainilla{background:var(--van);color:var(--vanT)}.pill.lavanda{background:var(--lavB);color:var(--lavT)}
+.row .x{border:0;background:none;color:var(--soft);font-size:24px;font-weight:900;width:44px;height:44px;border-radius:50%}
+.row .n{font-family:var(--fd);font-weight:700;font-size:17px;color:var(--soft)}
+.hay{background:var(--bg);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 0 0 2px var(--line)}
+.hay h4{font-size:20px;margin-bottom:10px;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hay .two>div,.hacer .two>div{display:flex;align-items:center;gap:10px}
+.hay svg{width:44px;height:44px;flex:none}
+.hay b{font-family:var(--fd);font-size:18px;font-weight:600;display:block;line-height:1.1}
+.hay small{font-weight:800;color:var(--soft);font-size:13px}
+.total{background:#d9775f;color:#fff;border-radius:22px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.total h4{font-size:24px}.total small{font-weight:700;opacity:.92}
+.total b{font-family:var(--fd);font-size:clamp(30px,6vw,42px);font-weight:700}
+.send{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.empty{border:3px dashed var(--line);border-radius:22px;padding:20px;text-align:center;color:var(--soft);font-weight:800;margin-bottom:12px}
+footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
+</style>
+<section class="hero" id="inicio"><div class="wrap">
+  <div class="hcard"><div class="hart" id="hart" aria-hidden="true"></div>
+    <div><h1>Velas de <em>Mayan</em></h1><p>Hechas a mano con olor a lavanda o vainilla.</p><span class="pr">$4.000 cada una</span> <a class="btn" href="#arma" style="min-height:44px;padding:8px 18px;font-size:16px;margin-top:10px">Armar mi vela</a></div></div>
+</div></section>
+
+<section class="sec" id="arma"><div class="wrap">
+  <h2>Arma tu vela</h2>
+  <p class="sub">Toca la forma, los colores y el olor. La vela cambia de una vez.</p>
+  <div class="build">
+    <div class="wiz" id="shopW"></div>
+    <div id="pedido"></div>
+  </div>
+  
+</div></section>
+<footer>Velas de Mayan · hechas a mano con mucho amor<br>WhatsApp 320 316 4814</footer>
+
+<style>
+#taller{position:fixed;inset:0;z-index:50;background:light-dark(#f3edff,#19132a);overflow-y:auto;display:none;--top:64px}
+#taller.open{display:block}
+.tbar{position:sticky;top:0;z-index:6;height:64px;background:var(--lav);color:#fff}
+.tbar .wrap{display:flex;align-items:center;gap:12px;height:100%}
+.tbar h2{font-size:24px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.tbar h2 svg{width:28px;height:28px}
+.tbar button{border:2px solid rgba(255,255,255,.55);background:none;color:#fff;border-radius:999px;padding:8px 18px;font-weight:900;min-height:46px}
+.tin{max-width:1000px;margin:0 auto;padding:0 18px 50px}
+.lock{max-width:440px;margin:28px auto;text-align:center;padding:0 18px 40px}
+.lock h3{font-size:40px;margin:6px 0 8px}
+.lock p{color:var(--soft);font-size:20px;font-weight:800;margin:0 0 20px}
+.slots{display:flex;gap:12px;justify-content:center;margin-bottom:24px}
+.slots i{width:66px;height:66px;border-radius:22px;background:var(--card);border:3px dashed #cbb8f5;display:grid;place-items:center}
+.slots i svg{width:46px;height:46px}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.keys button{background:var(--card);border:0;border-radius:30px;aspect-ratio:1.2;display:grid;place-items:center;box-shadow:0 7px 0 #d9cdf5}
+.keys button:active{transform:translateY(5px);box-shadow:0 2px 0 #d9cdf5}
+.keys svg{width:74px;height:74px}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.hola{font-size:clamp(30px,5vw,42px);text-align:center;margin:22px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stats div{background:var(--card);border-radius:22px;padding:14px 12px;text-align:center}
+.stats b{font-family:var(--fd);font-size:clamp(22px,5vw,36px);display:block;line-height:1.1;font-weight:700}
+.stats span{font-weight:800;color:var(--soft);font-size:14px}
+.stats div:nth-child(1) b{color:var(--pink)}.stats div:nth-child(2) b{color:#1a9a4f}.stats div:nth-child(3) b{color:#d08a00}
+.tabs{display:flex;gap:10px;margin-bottom:16px}
+.tabs button{flex:1;border:0;border-radius:22px;min-height:58px;font-family:var(--fd);font-size:20px;font-weight:600;background:var(--card)}
+.tabs button.on{background:var(--pink);color:#fff}
+.foto{background:var(--pink);color:#fff;border-radius:28px;padding:18px;margin-bottom:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;text-align:center}
+.foto>svg{width:58px;height:58px;flex:none}
+.foto div{flex:1 1 220px}.foto h4{font-size:25px}.foto p{margin:4px 0 0;font-weight:700;opacity:.93}
+.foto label{background:#fff;color:var(--pink);box-shadow:0 5px 0 #f3b7d3;cursor:pointer}
+@media(min-width:700px){.foto{text-align:left;justify-content:flex-start}}
+.hacer{background:var(--card);border-radius:28px;padding:18px;margin-bottom:16px;text-align:center}
+.hacer h4{font-size:24px;margin-bottom:12px}
+.hacer .two>div{background:var(--bg);border-radius:20px;padding:12px;text-align:left}
+.hacer svg{width:clamp(42px,11vw,60px);height:clamp(42px,11vw,60px);flex:none}
+.hacer b{font-family:var(--fd);font-size:clamp(19px,4.5vw,28px);font-weight:700;line-height:1.05;display:block}
+.hacer small{font-weight:800;color:var(--soft);display:block}
+.ords{display:grid;gap:16px}
+@media(min-width:860px){.ords{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ord{background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 8px 22px rgba(108,79,179,.1);align-self:start}
+.ord .row{cursor:pointer;border:0;width:100%;text-align:left;font:inherit;color:inherit}
+.ord .row.ok .tile::after{content:"";position:absolute;inset:0;border-radius:18px;background:rgba(31,168,85,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/60% no-repeat}
+.ord .row.ok .tile.ph::after{inset:auto -6px -6px auto;width:30px;height:30px;border-radius:50%;background-size:70%;border:3px solid var(--card)}
+.ord .row .st{font-weight:900;font-size:13px;color:var(--soft);text-align:center;width:62px;line-height:1.2}
+.ord .row.ok .st{color:#1a9a4f}
+.acts{padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px;border-top:2px solid var(--line)}
+.acts .two button{border:3px solid var(--line);background:var(--bg);border-radius:18px;min-height:54px;font-family:var(--fd);font-size:18px;font-weight:600}
+.acts .two button.on{border-color:#1fa855;background:light-dark(#dff6e7,#1d3b29);color:light-dark(#147a3c,#8be0ad)}
+.acts .btn{width:100%}
+.done{margin-top:20px}
+.done summary{font-family:var(--fd);font-size:22px;font-weight:600;cursor:pointer;padding:12px 4px;min-height:44px}
+.exp{background:var(--card);border-radius:24px;padding:16px 18px;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center}
+.exp p{margin:0;flex:1 1 240px;color:var(--soft);font-weight:700;font-size:15px}
+.ngrid{display:grid;gap:20px;max-width:640px;margin:0 auto}
+@media(min-width:1024px){.ngrid{max-width:none;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:start}}
+.cform{background:var(--card);border-radius:28px;padding:18px;margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yn button{border:3px solid var(--line);background:var(--bg);border-radius:18px;min-height:56px;font-family:var(--fd);font-size:19px;font-weight:600}
+.yn button.on.si{border-color:#1fa855;background:light-dark(#dff6e7,#1d3b29)}
+.yn button.on.no{border-color:#d08a00;background:light-dark(#fff1cc,#3d321a)}
+.party{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(40,20,50,.55);overflow:hidden;padding:18px}
+.party.open{display:grid}
+.party .box{background:var(--card);border-radius:32px;padding:28px;text-align:center;max-width:380px;position:relative;z-index:2}
+.party h3{font-size:36px;color:var(--pink)}.party p{color:var(--soft);font-size:18px;font-weight:700}
+.fh{position:absolute;bottom:-70px;animation:up 2.8s ease-in forwards;z-index:1}
+@keyframes up{to{transform:translateY(-120vh) rotate(30deg)}}
+.fm{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(40,20,50,.6);padding:14px}
+.fm.open{display:grid}
+.fm .box{background:var(--card);border-radius:30px;width:min(560px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;padding:18px}
+.fm .ph{width:100%;max-height:280px;object-fit:contain;border-radius:20px;background:var(--bg)}
+.fm h3{font-size:28px;margin:16px 0 4px;text-align:center}
+.fm .msg{color:var(--soft);font-weight:700;margin:0 0 12px;text-align:center}
+.fm .pick{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.fm .pick button{display:grid;grid-template-columns:60px minmax(0,1fr) 34px;gap:12px;align-items:center;border:3px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 12px;text-align:left}
+.fm .pick button.on{border-color:#1fa855;background:light-dark(#e6f8ec,#1d3b29)}
+.fm .pick .t{width:60px;height:60px;border-radius:14px}
+.fm .pick .t svg{width:48px;height:48px}
+.fm .pick b{font-family:var(--fd);font-size:19px;font-weight:600;display:block}
+.fm .pick small{font-weight:700;color:var(--soft);display:block;line-height:1.3}
+.fm .pick i{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);display:block}
+.fm .pick .on i{background:#1fa855 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' stroke='white' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat;border-color:#1fa855}
+.fm .acts2{display:flex;flex-direction:column;gap:10px}
+.think{display:flex;justify-content:center;gap:12px;padding:20px 0}
+.think svg{width:40px;height:40px;animation:hop 1s ease-in-out infinite}
+.think svg:nth-child(2){animation-delay:.15s}.think svg:nth-child(3){animation-delay:.3s}
+@keyframes hop{50%{transform:translateY(-14px)}}
+.linkb{border:0;background:none;color:var(--lavT);font-weight:900;text-decoration:underline;min-height:44px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:800;z-index:90;display:none;max-width:92%;text-align:center}
+</style>
+<section id="taller" aria-label="Taller de Mayan">
+  <div class="tbar"><div class="wrap"><h2><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3Z" fill="#ffcf3f"/></svg>Taller de Mayan</h2><button type="button" id="tClose">Salir</button></div></div>
+  <div id="lockV" class="lock">
+    <h3>Hola, Mayan</h3>
+    <p>Toca tu clave secreta</p>
+    <div class="slots" id="slots"></div>
+    <div class="keys" id="keys"></div>
+    <button type="button" class="btn ghost" id="kDel" style="margin-top:22px">Borrar</button>
+  </div>
+  <div id="tallerV" class="tin" hidden>
+    <h3 class="hola">¡Hola, Mayan!</h3>
+    <div class="stats"><div><b id="sV">0</b><span>velas vendidas</span></div><div><b id="sG">$0</b><span>ya te pagaron</span></div><div><b id="sP">$0</b><span>te deben</span></div></div>
+    <div class="tabs"><button type="button" class="on" data-tab="ped">Mis pedidos</button><button type="button" data-tab="new">Nuevo pedido</button></div>
+    <div id="tabPed">
+      <div class="foto" id="fotoBox"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="56" height="42" rx="10" fill="#fff"/><rect x="22" y="8" width="20" height="10" rx="4" fill="#fff"/><circle cx="32" cy="35" r="13" fill="#e5539a"/><circle cx="32" cy="35" r="7" fill="#fff"/><circle cx="50" cy="22" r="3" fill="#ffcf3f"/></svg><div><h4>¿Terminaste una vela?</h4><p>Tómale una foto y toca de qué cliente es.</p></div><label class="btn" for="fotoIn">Subir foto</label><input type="file" id="fotoIn" accept="image/*" hidden></div>
+      <div class="hacer" id="hacer"></div>
+      <div class="ords" id="ords"></div>
+      <details class="done" id="doneW"><summary id="doneS">Pedidos entregados</summary><div class="ords" id="doneL"></div></details>
+      <div class="exp"><p>Lista de todos los clientes y pedidos para Excel: hojas de pedidos, velas y clientes.</p><button class="btn" id="xls" type="button">Descargar Excel</button><button class="btn ghost" id="copyT" type="button">Copiar tabla</button><a class="btn ghost" id="hojaL" target="_blank" rel="noopener" href="#">Abrir hoja de Google</a><p class="hint" id="sync" style="flex-basis:100%"></p></div>
+    </div>
+    <div id="tabNew" hidden>
+      <div class="ngrid">
+        <div class="wiz" id="talW"></div>
+        <div>
+          <div id="talSheet"></div>
+          <div class="cform">
+            <div class="field"><label for="rNom">¿Cómo se llama el cliente?</label><input id="rNom" autocomplete="off" placeholder="Nombre del cliente"></div>
+            <div class="field"><label for="rTel">WhatsApp del cliente</label><input id="rTel" inputmode="tel" autocomplete="off" placeholder="300 123 4567"></div>
+            <div class="field"><label>¿Ya te pagó?</label><div class="yn"><button type="button" data-pay="si" class="si">Sí, ya pagó</button><button type="button" data-pay="no" class="no">Todavía no</button></div></div>
+            <div class="send"><button class="btn" id="saveN" type="button">Guardar pedido</button><a class="btn wa" id="sendN" href="#taller" target="_blank" rel="noopener">Guardar y enviar recibo</a><p class="hint" id="nHint"></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="party" id="party"><div class="box"><h3 id="partyH">¡Lo lograste!</h3><p id="partyT"></p><button class="btn" type="button" id="partyOk">Seguir</button></div></div>
+<div class="fm" id="fm" role="dialog" aria-modal="true" aria-label="Foto de la vela"><div class="box"><img class="ph" id="fmImg" alt="Foto de la vela"><div id="fmBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+{
+/* ====== CONFIGURACIÓN ====== */
+const NEGOCIO_WA = "573203164814";                 // WhatsApp del negocio, ej: "573001234567"
+const PRECIO = 4000;
+const API_URL = "";   // enlace de la app web de Google (Apps Script). Ver LEEME.md
+const HOJA_URL = "https://docs.google.com/spreadsheets/d/182wlca855pRGcY7ALhL5eTRCIChjWYcmi06OQCQfq9Y/edit";
+const CLAVE_HASH = "23ce2173c0a1ad7dd13beaf2585c9ce96125823bad0c4d373fefa7e4c792d92c"; // solo se usa si todavía no hay API_URL
+/* =========================== */
+
+const COL = {
+  amarillo:["Amarillo","#ffd43b"], amarillo_claro:["Amarillo claro","#fff0a3"], naranja:["Naranja","#ff922b"],
+  naranja_claro:["Naranja claro","#ffc48c"], rojo:["Rojo","#e03131"], rosado:["Rosado","#f783ac"],
+  morado:["Morado","#8e5bd0"], verde:["Verde","#40a65a"], verde_claro:["Verde claro","#a9dfae"],
+  verde_oscuro:["Verde oscuro","#1f6b45"], cafe:["Café","#8b5a3c"], blanco:["Blanco","#ffffff"]
+};
+const ESC = {roja:["Roja","#e03131"],verde:["Verde","#62c46e"],dorada:["Dorada","#e8b923"],plateada:["Plateada","#c3c9d3"],rosada:["Rosada","#f06595"],morada:["Morada","#9c6ade"]};
+const BANDS = ["light-dark(#ffe0d9,#4a2a26)","light-dark(#dcefe3,#1f3a2e)","light-dark(#fff0c8,#3d3420)","light-dark(#ffdfe3,#46262c)","light-dark(#ebe3fb,#2f2848)"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + Number(n).toLocaleString("es-CO");
+const lc = k => COL[k] ? COL[k][0].toLowerCase() : "";
+const velas = n => n + (n === 1 ? " vela" : " velas");
+
+/* ====== dibujos ====== */
+let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const DOTS = Array.from({length: 46}, () => [rnd()*100, rnd()*100, 1 + rnd()*1.6]);
+const SPK = Array.from({length: 10}, () => [rnd()*100, rnd()*100]);
+const HEART = "M50 90C20 68 6 52 6 33 6 19 17 9 30 9c9 0 16 5 20 13 4-8 11-13 20-13 13 0 24 10 24 24 0 19-14 35-44 57Z";
+let uid = 0;
+function dark(hex, k){ const n = parseInt(hex.slice(1),16); const f = v => Math.round(v*k).toString(16).padStart(2,"0"); return "#"+f(n>>16)+f((n>>8)&255)+f(n&255); }
+const BEARS = [[38,33],[50,31],[62,33],[28,40],[40,39],[52,38],[64,39],[74,41],[20,47],[32,46],[44,45],[56,45],[68,46],[80,47],[26,53],[39,52],[52,52],[65,52],[76,53]];
+const bear = (x, y, f, s) => `<g fill="${f}" stroke="${s}" stroke-width=".9"><circle cx="${x-3.2}" cy="${y-6}" r="1.9"/><circle cx="${x+3.2}" cy="${y-6}" r="1.9"/><ellipse cx="${x}" cy="${y+2.5}" rx="5.2" ry="4.6"/><circle cx="${x}" cy="${y-2.6}" r="4"/></g>`;
+const HEART_T = (dy, s = 1) => `translate(50 ${dy}) scale(${s} ${0.62*s}) translate(-50 -50)`;
+function candle(c){
+  const id = "g" + (uid++), c1 = COL[c.c1]?.[1] || "#f783ac", c2 = c.c2 ? COL[c.c2]?.[1] : null;
+  const ln = "rgba(70,30,50,.3)";
+  let body, top, clip;
+  if (c.forma === "osito") {
+    const b = c2 || c1, bd = dark(b, .86);
+    // copa de cupcake (color de abajo) con rayitas
+    body = `<path d="M10 54 L19 91 Q50 97 81 91 L90 54 Z" fill="${b}" stroke="${ln}" stroke-width="1.6"/>` +
+      [18,26,34,42,50,58,66,74,82].map(x => `<path d="M${x} 56 L${50+(x-50)*0.8} 92" stroke="${bd}" stroke-width="2.2"/>`).join("") +
+      `<ellipse cx="50" cy="54" rx="40" ry="9" fill="${dark(b,.93)}" stroke="${ln}" stroke-width="1.4"/>`;
+    // montoncito de ositos (color de arriba)
+    top = `<ellipse cx="50" cy="50" rx="38" ry="10" fill="${dark(c1,.75)}"/>` + BEARS.map(([x,y],i) => bear(x, y, i % 3 ? c1 : dark(c1,.88), dark(c1,.62))).join("");
+    clip = `<ellipse cx="50" cy="44" rx="42" ry="18"/>`;
+  } else {
+    // corazón grueso: capa de arriba (principal) y capa de abajo (segundo color)
+    const side = dark(c1, .82), low = c2 || side;
+    let ext = "";
+    for (let dy = 22; dy > 0; dy -= 1.5) ext += `<path d="${HEART}" fill="${dy > 11 ? (c2 ? dark(c2,.95) : side) : side}" transform="${HEART_T(46 + dy)}"/>`;
+    body = `<path d="${HEART}" fill="${low}" stroke="${ln}" stroke-width="2.4" transform="${HEART_T(68)}"/>${ext}`;
+    top = `<path d="${HEART}" fill="${c1}" stroke="${ln}" stroke-width="2.4" transform="${HEART_T(46)}"/><path d="${HEART}" fill="${dark(c1,.93)}" transform="${HEART_T(47, .78)}"/><ellipse cx="30" cy="34" rx="7" ry="3.2" fill="#fff" opacity=".4" transform="rotate(-20 30 34)"/>`;
+    clip = `<path d="${HEART}" transform="${HEART_T(46)}"/>`;
+  }
+  let gl = "";
+  if (c.esc && ESC[c.esc]) {
+    const e = ESC[c.esc][1];
+    gl = `<g clip-path="url(#${id})">${DOTS.map(d => `<circle cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r="${(d[2]*.8).toFixed(1)}" fill="${e}"/>`).join("")}${SPK.map(d => `<circle cx="${d[0].toFixed(1)}" cy="${d[1].toFixed(1)}" r=".9" fill="#fff"/>`).join("")}</g>`;
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${id}">${clip}</clipPath></defs>${body}${top}${gl}</svg>`;
+}
+const bearFace = `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="rgba(70,30,50,.28)" stroke-width="2"><circle cx="24" cy="26" r="13" fill="#a0522d"/><circle cx="76" cy="26" r="13" fill="#a0522d"/><ellipse cx="50" cy="55" rx="38" ry="34" fill="#a0522d"/></g><circle cx="24" cy="26" r="6" fill="#ffc48c"/><circle cx="76" cy="26" r="6" fill="#ffc48c"/><ellipse cx="50" cy="67" rx="16" ry="12" fill="#ffc48c"/><ellipse cx="50" cy="62" rx="6" ry="4.5" fill="#3b2430"/><circle cx="35" cy="48" r="4.5" fill="#3b2430"/><circle cx="65" cy="48" r="4.5" fill="#3b2430"/><path d="M44 71q6 5 12 0" stroke="#3b2430" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+const ICON = {
+  estrella: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3Z" fill="#ffcf3f" stroke="rgba(70,30,50,.25)" stroke-width="2"/></svg>`,
+  luna: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M64 8a42 42 0 1 0 28 66A36 36 0 0 1 64 8Z" fill="#b197fc" stroke="rgba(70,30,50,.25)" stroke-width="2"/></svg>`,
+  lavanda: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V18" stroke="#2f9e44" stroke-width="3" stroke-linecap="round"/>${[8,13,18,23,28].map((y,i)=>`<ellipse cx="${20+(i%2)*8}" cy="${y}" rx="4.5" ry="3.4" fill="#9c6ade"/>`).join("")}<ellipse cx="24" cy="5" rx="3.5" ry="3" fill="#b197fc"/></svg>`,
+  vainilla: `<svg viewBox="0 0 48 48" aria-hidden="true">${[0,72,144,216,288].map(a=>`<ellipse cx="24" cy="12" rx="7" ry="11" fill="#fff3c4" stroke="#e8b923" stroke-width="1.5" transform="rotate(${a} 24 24)"/>`).join("")}<circle cx="24" cy="24" r="5" fill="#e8b923"/></svg>`
+};
+ICON.osito = bearFace;
+ICON.corazon = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${HEART}" fill="#f783ac" stroke="rgba(70,30,50,.28)" stroke-width="2"/><ellipse cx="27" cy="27" rx="7" ry="4.5" fill="#fff" opacity=".45" transform="rotate(-35 27 27)"/></svg>`;
+ICON.cup = candle({forma:"osito",c1:"rojo",c2:"verde"});
+ICON.heart = candle({forma:"corazon",c1:"rojo",c2:"amarillo"});
+const aromaTxt = a => a === "lavanda" ? "Lavanda" : "Vainilla";
+function lineColors(c){
+  let s = c.forma === "osito" ? `${lc(c.c1)} arriba, ${lc(c.c2)} abajo` : `${lc(c.c1)}${c.c2 ? " con " + lc(c.c2) + " abajo" : ""}`;
+  if (c.esc) s += (c.forma === "osito" ? ", con" : c.c2 ? " y" : " con") + ` escarcha ${ESC[c.esc][0].toLowerCase()}`;
+  return s;
+}
+const desc = c => (c.forma === "osito" ? "Osito " : "Corazón ") + lineColors(c);
+
+/* ====== hoja del pedido (como la imagen) ====== */
+function rowHTML(v, o = {}){
+  return `<${o.tag || "div"} class="row ${o.cls || ""}" ${o.attr || ""}><div class="tile ${v.aroma}${v.foto ? " ph" : ""}">${v.foto ? `<img src="${String(v.foto).startsWith("d:") ? "https://drive.google.com/thumbnail?id=" + esc(encodeURIComponent(v.foto.slice(2))) + "&sz=w400" : "/_blob/" + esc(encodeURIComponent(v.foto))}" alt="Foto de la vela" loading="lazy" referrerpolicy="no-referrer">` : candle(v)}</div><div>${o.now ? `<span class="tag">Así va tu vela</span>` : ""}<h5>${v.forma === "osito" ? "Osito" : "Corazón"}${v.q > 1 ? ` <span class="n">x${v.q}</span>` : ""}</h5><p>${esc(lineColors(v))}</p><span class="pill ${v.aroma}">Huele a ${aromaTxt(v.aroma).toLowerCase()}</span>${o.extra || ""}</div>${o.end || ""}</${o.tag || "div"}>`;
+}
+function groups(list){
+  const m = new Map();
+  list.forEach(v => { const k = (v.para || "").trim() || "Mis velas"; if (!m.has(k)) m.set(k, []); m.get(k).push(v); });
+  return [...m.entries()];
+}
+function hayQue(list){
+  const n = f => list.filter(v => v.forma === f).reduce((a,v) => a + v.q, 0);
+  const by = (f,a) => list.filter(v => v.forma === f && v.aroma === a).reduce((s,v) => s + v.q, 0);
+  const sub = f => ["vainilla","lavanda"].map(a => by(f,a) ? `${by(f,a)} de ${a}` : "").filter(Boolean).join(" · ") || "ninguno";
+  return `<div class="hay"><h4>Hay que hacer</h4><div class="two"><div>${ICON.cup}<div><b>${n("osito")} ${n("osito") === 1 ? "osito" : "ositos"}</b><small>${sub("osito")}</small></div></div><div>${ICON.heart}<div><b>${n("corazon")} ${n("corazon") === 1 ? "corazón" : "corazones"}</b><small>${sub("corazon")}</small></div></div></div></div>`;
+}
+function sheetHTML(items, cur, opts = {}){
+  const all = cur ? [...items, {...cur, _now: true}] : items;
+  const n = all.reduce((a,v) => a + v.q, 0);
+  let gi = 0;
+  const g = groups(all).map(([name, vs]) => {
+    const cnt = vs.reduce((a,v) => a + v.q, 0);
+    return `<div class="grp"><div class="gh" style="background:${BANDS[gi++ % BANDS.length]}"><h4>${esc(name)}</h4><span>${velas(cnt)} · ${money(cnt*PRECIO)}</span></div>${vs.map(v => rowHTML(v, {now: v._now, cls: v._now ? "now" : "", extra: opts.paraEdit ? `<input class="para" data-para="${items.indexOf(v)}" value="${esc(v.para || "")}" placeholder="¿Para quién?" aria-label="Para quién es esta vela">` : "", end: v._now ? "" : `<button type="button" class="x" data-rm="${items.indexOf(v)}" aria-label="Quitar vela">×</button>`})).join("")}</div>`;
+  }).join("");
+  return `<div class="sheet"><h2>${opts.title || "Pedido de velas"}</h2><p class="sub">Cada vela cuesta ${money(PRECIO)}</p>${items.length || cur ? "" : `<div class="empty">${opts.empty || "Arma tu vela y toca “Agregar al pedido”. Aquí se va llenando tu pedido."}</div>`}${g}${n && !opts.noHay ? hayQue(all) : ""}<div class="total"><div><h4>Total</h4><small>${velas(n)} × ${money(PRECIO)}</small></div><b>${money(n*PRECIO)}</b></div>${opts.foot || ""}</div>`;
+}
+
+/* ====== velas listas y armador simple ====== */
+const PRESETS = [
+  {n:"Navideña", b:{forma:"osito",c1:"rojo",c2:"verde",esc:null,aroma:"vainilla"}},
+  {n:"Fuego", b:{forma:"corazon",c1:"rojo",c2:"amarillo",esc:null,aroma:"lavanda"}},
+  {n:"Nieve", b:{forma:"osito",c1:"rojo",c2:"blanco",esc:null,aroma:"vainilla"}},
+  {n:"Lila", b:{forma:"corazon",c1:"morado",c2:null,esc:"roja",aroma:"lavanda"}},
+  {n:"Sol", b:{forma:"osito",c1:"amarillo_claro",c2:"naranja_claro",esc:null,aroma:"vainilla"}},
+  {n:"Princesa", b:{forma:"corazon",c1:"rosado",c2:null,esc:"dorada",aroma:"vainilla"}}
+];
+const fresh = () => ({forma:"osito", c1:"rojo", c2:"verde", esc:null, aroma:"vainilla"});
+const SPARK = Array.from({length: 14}, (_, i) => [8 + (i*37)%84, 10 + (i*53)%70, (i%5)*.35]);
+function Builder(root, st, opt){
+  const lab1 = () => st.b.forma === "osito" ? "Color de los ositos" : "Color del corazón";
+  const lab2 = () => st.b.forma === "osito" ? "Color del cupcake" : "Color de abajo";
+  const valTxt = k => { const b = st.b; return k === "c1" ? COL[b.c1]?.[0] : k === "c2" ? (b.c2 ? COL[b.c2][0] : "ninguno") : (b.esc ? ESC[b.esc][0] : "sin escarcha"); };
+  const row = (k, val, none) => `<div class="sw2">${none ? `<button type="button" class="s none ${!val?"on":""}" data-k="${k}" data-v="" aria-label="${none}" title="${none}" aria-pressed="${!val}"><i></i></button>` : ""}${Object.entries(k === "esc" ? ESC : COL).map(([key,[n,h]]) => `<button type="button" class="s ${k==="esc"?"gl":""} ${val===key?"on":""}" data-k="${k}" data-v="${key}" aria-label="${n}" title="${n}" aria-pressed="${val===key}"><i style="background-color:${h}"></i></button>`).join("")}</div>`;
+  function pv(){
+    const b = st.b;
+    const sp = b.esc ? `<div class="spk">${SPARK.map(([x,y,d]) => `<i style="left:${x}%;top:${y}%;animation-delay:${d}s;background:${ESC[b.esc][1]}"></i>`).join("")}</div>` : "";
+    return `<div class="stage ${b.aroma}">${sp}<span class="price">${money(PRECIO)}</span><span class="smell">${ICON[b.aroma]}${aromaTxt(b.aroma)}</span><div class="cv">${candle(b)}</div></div><p class="pvn">${esc(desc(b))}</p>`;
+  }
+  function render(){
+    const b = st.b;
+    root.innerHTML = `<div class="pv">${pv()}</div><div class="opts">
+      <div class="opt"><h4>Forma</h4><div class="seg">${["osito","corazon"].map(f => `<button type="button" data-k="forma" data-v="${f}" class="${b.forma===f?"on":""}" aria-pressed="${b.forma===f}">${candle({...b, forma:f, c2: f==="osito" ? (b.c2 || "verde") : b.c2})}${f==="osito"?"Osito":"Corazón"}</button>`).join("")}</div></div>
+      <div class="opt"><h4>${lab1()}: <em data-val="c1">${valTxt("c1")}</em></h4>${row("c1", b.c1)}</div>
+      <div class="opt"><h4>${lab2()}: <em data-val="c2">${valTxt("c2")}</em></h4>${row("c2", b.c2, b.forma === "corazon" ? "Sin color abajo" : null)}</div>
+      <div class="opt"><h4>Escarcha: <em data-val="esc">${valTxt("esc")}</em></h4>${row("esc", b.esc, "Sin escarcha")}</div>
+      <div class="opt"><h4>Olor</h4><div class="seg">${["lavanda","vainilla"].map(a => `<button type="button" data-k="aroma" data-v="${a}" class="${a} ${b.aroma===a?"on":""}" aria-pressed="${b.aroma===a}">${ICON[a]}${aromaTxt(a)}</button>`).join("")}</div></div>
+      ${opt.para ? `<div class="opt" style="border:0"><h4>¿Para quién es? <small>opcional</small></h4><input id="${opt.id}Para" value="${esc(st.para || "")}" placeholder="Ej: mi abuela" autocomplete="off" aria-label="Para quién es"></div>` : ""}
+      <div class="addrow"><div class="qty" aria-label="Cantidad"><button type="button" data-q="-1" aria-label="Menos">−</button><span>${st.q}</span><button type="button" data-q="1" aria-label="Más">+</button></div><button type="button" class="btn" data-add>${opt.addTxt} · ${money(st.q*PRECIO)}</button></div>
+    </div>`;
+  }
+  function pop(){ const c = root.querySelector(".cv"); if (c) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } }
+  root.addEventListener("click", e => {
+    const t = e.target, k = t.closest("[data-k]"), q = t.closest("[data-q]"), ad = t.closest("[data-add]");
+    if (k) {
+      const key = k.dataset.k, v = k.dataset.v || null;
+      st.b[key] = v;
+      if (key === "forma") { if (v === "osito" && !st.b.c2) st.b.c2 = "verde"; render(); }
+      else {
+        root.querySelector(".pv").innerHTML = pv();
+        root.querySelectorAll(`[data-k="${key}"]`).forEach(x => { const on = (x.dataset.v || null) === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+        const em = root.querySelector(`[data-val="${key}"]`); if (em) em.textContent = valTxt(key);
+      }
+      pop(); opt.change(); save();
+    } else if (q) { st.q = Math.max(1, Math.min(20, st.q + +q.dataset.q)); root.querySelector(".qty span").textContent = st.q; root.querySelector("[data-add]").textContent = `${opt.addTxt} · ${money(st.q*PRECIO)}`; save(); }
+    else if (ad) { fly(root.querySelector(".cv svg")); opt.add({...st.b, q: st.q, para: (st.para || "").trim()}); st.q = 1; st.para = ""; render(); opt.change(); }
+  });
+  root.addEventListener("input", e => { if (e.target.id === opt.id + "Para") { st.para = e.target.value; save(); } });
+  render();
+  return {render, set(b){ Object.assign(st.b, b); render(); pop(); opt.change(); root.scrollIntoView({behavior:"smooth", block:"start"}); }};
+}
+function fly(svg){
+  const to = $("cartBtn"); if (!svg || !to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const a = svg.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const c = svg.cloneNode(true); c.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:99;pointer-events:none`;
+  document.body.appendChild(c);
+  const an = c.animate([{transform:"translate(0,0) scale(1)", opacity:1}, {transform:`translate(${b.left + b.width/2 - a.left - a.width/2}px,${b.top + b.height/2 - a.top - a.height/2}px) scale(.12)`, opacity:.4}], {duration:750, easing:"cubic-bezier(.5,-0.2,.7,1)"});
+  an.onfinish = () => { c.remove(); to.classList.remove("bump"); void to.offsetWidth; to.classList.add("bump"); };
+}
+
+/* ====== estado ====== */
+const blank = () => ({shop:{b:fresh(), q:1, para:"", cart:[], nombre:""}, tal:{b:{forma:"corazon",c1:"morado",c2:null,esc:"roja",aroma:"lavanda"}, q:1, items:[], cliente:"", tel:"", pay:"no"}});
+let S = blank();
+try { const s = JSON.parse(localStorage.getItem("mayan_v2") || "null"); if (s?.shop?.b?.forma && s?.tal?.b?.forma) S = s; } catch (e) {}
+function save(){ try { localStorage.setItem("mayan_v2", JSON.stringify(S)); } catch (e) {} }
+window.claude?.hot?.snapshot?.(() => S);
+
+/* ====== tienda ====== */
+$("hart").innerHTML = candle({forma:"osito",c1:"rojo",c2:"verde"}) + candle({forma:"corazon",c1:"rosado",c2:null,esc:"dorada"});
+const shop = S.shop;
+function addToCart(v){ shop.cart.push(v); shopSheet(); toast("¡Vela agregada a tu pedido!"); }
+const shopW = Builder($("shopW"), shop, {id:"s", para:false, addTxt:"Agregar", change(){}, add: v => addToCart(v)});
+function shopSheet(){
+  const n = shop.cart.reduce((a,v) => a + v.q, 0);
+  $("cartN").textContent = n;
+  const foot = `<div class="send"><div class="field"><label for="cNombre">Tu nombre</label><input id="cNombre" autocomplete="name" placeholder="Nombre y apellido" value="${esc(shop.nombre)}"></div><div class="field"><label for="cTel">Tu celular (para mandarte el recibo)</label><input id="cTel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" value="${esc(shop.tel || "")}"></div><a class="btn wa" id="sendO" target="_blank" rel="noopener" href="#pedido">Enviar pedido por WhatsApp</a><p class="hint" id="oHint"></p></div>`;
+  $("pedido").innerHTML = sheetHTML(shop.cart, null, {title:"Mi pedido", foot, paraEdit:true, noHay:true, empty:"Todavía no tienes velas. Toca “Agregar” en la que te guste."});
+  orderLink(); save();
+}
+function orderLink(){
+  const n = shop.cart.reduce((a,v) => a + v.q, 0), nom = shop.nombre.trim(), a = $("sendO");
+  const ok = n > 0 && nom;
+  a.setAttribute("aria-disabled", !ok);
+  $("oHint").textContent = !n ? "Primero agrega al menos una vela." : !nom ? "Escribe tu nombre para enviar el pedido." : "Se abre WhatsApp con tu pedido listo para Mayan (320 316 4814). Ella te responde con tu recibo.";
+  if (!ok) { a.href = "#pedido"; return; }
+  const parts = groups(shop.cart).map(([name, vs]) => `*${name}* (${velas(vs.reduce((s,v) => s + v.q, 0))})\n` + vs.map(v => `• ${v.q > 1 ? v.q + " x " : ""}${desc(v)} — ${aromaTxt(v.aroma).toLowerCase()}`).join("\n"));
+  const txt = `Hola Mayan, quiero hacer un pedido de velas.\n\n*Nombre:* ${nom}\n\n${parts.join("\n\n")}\n\n*Total: ${velas(n)} — ${money(n*PRECIO)}*`;
+  a.href = `https://wa.me/${NEGOCIO_WA}?text=${encodeURIComponent(txt)}`;
+}
+$("pedido").addEventListener("click", e => {
+  const r = e.target.closest("[data-rm]"); if (r) { shop.cart.splice(+r.dataset.rm, 1); shopSheet(); return; }
+  const a = e.target.closest("#sendO"); if (a && a.getAttribute("aria-disabled") === "true") { e.preventDefault(); $("cNombre")?.focus(); return; }
+  if (a) {
+    const pedido = {cliente: shop.nombre.trim(), whatsapp: phone(shop.tel || ""), velas: shop.cart.map(v => ({...v})), detalle: detalleTxt({velas: shop.cart})};
+    if (API_URL) api({accion:"nuevo", pedido}, true).catch(() => {});
+    setTimeout(() => { shop.cart = []; shopSheet(); toast("¡Gracias! Tu pedido le llegó a Mayan."); }, 1200);
+  }
+});
+$("pedido").addEventListener("input", e => { if (e.target.id === "cNombre") { shop.nombre = e.target.value; orderLink(); save(); } if (e.target.id === "cTel") { shop.tel = e.target.value; save(); } });
+$("pedido").addEventListener("change", e => { const i = e.target.dataset?.para; if (i != null) { shop.cart[+i].para = e.target.value.trim(); shopSheet(); } });
+
+/* ====== avisos ====== */
+let tt;
+function toast(m){ const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 2000); }
+function party(h, msg){
+  $("partyH").textContent = h; $("partyT").textContent = msg; const p = $("party"); p.classList.add("open");
+  for (let i = 0; i < 24; i++) {
+    const d = document.createElement("div"); d.className = "fh";
+    d.style.left = (Math.random()*100) + "%"; d.style.animationDelay = (Math.random()*0.8) + "s";
+    const s = 34 + Math.random()*44; d.style.width = d.style.height = s + "px";
+    d.innerHTML = [ICON.corazon, ICON.estrella, ICON.osito][i % 3];
+    p.appendChild(d); setTimeout(() => d.remove(), 3800);
+  }
+}
+$("partyOk").onclick = () => $("party").classList.remove("open");
+
+/* ====== pedidos guardados (hoja de Google en tiempo real, o este dispositivo) ====== */
+let ORD = [], KEY = null, lastSync = 0;
+function loadLocal(){ try { ORD = JSON.parse(localStorage.getItem("mayan_pedidos") || "[]"); } catch (e) { ORD = []; } }
+function saveLocal(){ try { localStorage.setItem("mayan_pedidos", JSON.stringify(ORD)); } catch (e) {} }
+loadLocal();
+const detalleTxt = o => o.velas.map(v => `${v.q} x ${desc(v)} (${aromaTxt(v.aroma)})${v.para ? " para " + v.para : ""}`).join("; ");
+async function api(body, keep){
+  const r = await fetch(API_URL, {method:"POST", body: JSON.stringify(body), keepalive: !!keep});
+  return r.json();
+}
+async function traer(clave){
+  const r = await fetch(API_URL + "?accion=pedidos&clave=" + encodeURIComponent(clave));
+  return r.json();
+}
+function setSync(t){ const el = $("sync"); if (el) el.textContent = t; }
+async function cargar(){
+  if (!API_URL || !KEY) return;
+  try {
+    const d = await traer(KEY);
+    if (d.ok) { ORD = d.pedidos; saveLocal(); lastSync = Date.now(); refresh(); setSync("Conectado a la hoja · actualizado " + new Date().toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"})); }
+    else setSync("No se pudo leer la hoja");
+  } catch (e) { setSync("Sin internet · mostrando lo último guardado"); }
+}
+setInterval(() => { if (unlocked && !document.hidden) cargar(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && unlocked) cargar(); });
+async function putOrder(o){
+  const i = ORD.findIndex(x => x.id === o.id);
+  if (i >= 0) ORD[i] = o; else ORD.push(o);
+  refresh(); saveLocal();
+  if (!API_URL || !KEY) return;
+  try {
+    const d = await api({accion:"guardar", clave:KEY, pedido:{...o, detalle: detalleTxt(o)}});
+    if (!d.ok) toast("No se pudo guardar en la hoja. Intenta otra vez.");
+  } catch (e) { toast("Sin internet: no se guardó en la hoja."); }
+}
+async function addOrder(o){
+  ORD.push(o); refresh(); saveLocal();
+  if (!API_URL || !KEY) return;
+  try {
+    const d = await api({accion:"nuevo", clave:KEY, pedido:{...o, detalle: detalleTxt(o)}});
+    if (d.ok) { const i = ORD.findIndex(x => x.id === o.id); if (i >= 0) ORD[i] = d.pedido; saveLocal(); refresh(); }
+    else toast("No se pudo guardar en la hoja. Intenta otra vez.");
+  } catch (e) { toast("Sin internet: no se guardó en la hoja."); }
+}
+async function sha(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+
+/* ====== taller ====== */
+const tal = S.tal;
+let unlocked = false, entry = [];
+$("keys").innerHTML = ["estrella","osito","luna","corazon"].map(k => `<button type="button" data-key="${k}" aria-label="${k}">${ICON[k]}</button>`).join("");
+const slots = () => $("slots").innerHTML = [0,1,2,3].map(i => `<i>${entry[i] ? ICON[entry[i]] : ""}</i>`).join("");
+slots();
+$("keys").addEventListener("click", e => {
+  const b = e.target.closest("[data-key]"); if (!b || entry.length >= 4) return;
+  entry.push(b.dataset.key); slots();
+  if (entry.length === 4) setTimeout(() => {
+    tryKey(entry.join("-"));
+  }, 250);
+});
+$("kDel").onclick = () => { entry.pop(); slots(); };
+function wrongKey(){ const s = $("slots"); s.classList.remove("shake"); void s.offsetWidth; s.classList.add("shake"); entry = []; slots(); }
+async function tryKey(k){
+  if (!API_URL) { if (await sha(k) === CLAVE_HASH) { KEY = k; unlocked = true; show(); } else wrongKey(); return; }
+  try {
+    const d = await traer(k);
+    if (d.ok) { KEY = k; ORD = d.pedidos; saveLocal(); unlocked = true; show(); setSync("Conectado a la hoja"); }
+    else wrongKey();
+  } catch (e) { toast("Sin internet. Revisa la conexión e intenta otra vez."); entry = []; slots(); }
+}
+function openT(){ $("taller").classList.add("open"); document.body.style.overflow = "hidden"; entry = []; slots(); show(); if (location.hash !== "#taller") history.replaceState(null, "", "#taller"); }
+function closeT(){ $("taller").classList.remove("open"); document.body.style.overflow = ""; unlocked = false; KEY = null; history.replaceState(null, "", "#arma"); }
+function show(){ $("lockV").hidden = unlocked; $("tallerV").hidden = !unlocked; if (unlocked) refresh(); }
+$("soyMayan").onclick = openT; $("tClose").onclick = closeT;
+addEventListener("hashchange", () => { if (location.hash === "#taller") openT(); });
+if (location.hash === "#taller") openT();
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
+  $("tabPed").hidden = b.dataset.tab !== "ped"; $("tabNew").hidden = b.dataset.tab !== "new";
+});
+
+const phone = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d[0] === "3") d = "57" + d; return d; };
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const fecha = iso => { const [y,m,d] = String(iso).split("-").map(Number); return y ? new Date(y, m-1, d).toLocaleDateString("es-CO", {day:"numeric", month:"long", year:"numeric"}) : ""; };
+const nextNum = () => ORD.reduce((m,o) => Math.max(m, o.numero || 0), 0) + 1;
+const num = n => String(n).padStart(4, "0");
+const cant = o => o.velas.reduce((a,v) => a + v.q, 0);
+
+function reciboTxt(o){
+  const L = "━━━━━━━━━━━━━━";
+  const n = cant(o);
+  return `*VELAS DE MAYAN*\nVelas hechas a mano\n${L}\n*Recibo N.º ${num(o.numero)}*\nFecha: ${fecha(hoy())}\nCliente: ${o.cliente}\n${L}\n${o.velas.map(v => `${v.q} x ${desc(v)}\n    Olor a ${aromaTxt(v.aroma).toLowerCase()} — ${money(PRECIO*v.q)}`).join("\n")}\n${L}\n*TOTAL: ${money(n*PRECIO)}* (${velas(n)})\nEstado: ${o.pagado ? "Pagado" : "Pendiente por pagar"}${o.entregado ? " · Entregado" : ""}\n\nGracias por apoyar mi emprendimiento.\nMayan`;
+}
+const waLink = o => `https://wa.me/${phone(o.whatsapp)}?text=${encodeURIComponent(reciboTxt(o))}`;
+
+function ordCard(o, i){
+  const n = cant(o), tel = phone(o.whatsapp), okTel = tel.length >= 10;
+  return `<div class="ord" data-id="${esc(o.id)}"><div class="gh" style="background:${BANDS[i % BANDS.length]}"><h4>${esc(o.cliente)}</h4><span>${velas(n)} · ${money(n*PRECIO)}</span></div>
+    ${o.velas.map((v,vi) => rowHTML(v, {tag:"button", cls: v.hecha ? "ok" : "", attr:`type="button" data-hv="${vi}" aria-pressed="${!!v.hecha}"`, end:`<span class="st">${v.hecha ? "¡Lista!" : "Toca cuando la termines"}</span>`})).join("")}
+    <div class="acts"><div class="two"><button type="button" data-tg="pagado" class="${o.pagado?"on":""}">${o.pagado ? "Ya pagó" : "¿Ya pagó?"}</button><button type="button" data-tg="entregado" class="${o.entregado?"on":""}">${o.entregado ? "Entregado" : "¿Entregado?"}</button></div>
+    <div class="tel"><div class="field"><label for="t_${esc(o.id)}">WhatsApp de ${esc(o.cliente)}</label><input id="t_${esc(o.id)}" data-tel inputmode="tel" value="${esc(o.whatsapp || "")}" placeholder="300 123 4567" autocomplete="off"></div></div>
+    <a class="btn wa" data-send target="_blank" rel="noopener" href="${okTel ? waLink(o) : "#taller"}" aria-disabled="${!okTel}">Enviar recibo por WhatsApp</a></div></div>`;
+}
+function refresh(){
+  if (!unlocked) return;
+  const all = ORD.reduce((a,o) => a + cant(o), 0);
+  $("sV").textContent = all;
+  $("sG").textContent = money(ORD.filter(o => o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
+  $("sP").textContent = money(ORD.filter(o => !o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
+  const act = ORD.filter(o => !o.entregado).sort((a,b) => a.numero - b.numero);
+  const done = ORD.filter(o => o.entregado).sort((a,b) => b.numero - a.numero);
+  const pend = act.flatMap(o => o.velas.filter(v => !v.hecha));
+  $("hacer").innerHTML = act.length ? (pend.length ? hayQue(pend).replace('class="hay"','style="all:unset;display:block"').replace("Hay que hacer", `Te faltan ${velas(pend.reduce((a,v) => a + v.q, 0))} por hacer`) : `<h4>¡Ya hiciste todas las velas!</h4><p class="hint" style="text-align:left">Ahora márcalas como entregadas cuando las lleves.</p>`) : `<h4>No tienes pedidos activos</h4><p class="hint" style="text-align:left">Toca “Nuevo pedido” para agregar uno.</p>`;
+  $("ords").innerHTML = act.map(ordCard).join("");
+  $("doneW").hidden = !done.length;
+  $("doneS").textContent = `Pedidos entregados (${done.length})`;
+  $("doneL").innerHTML = done.map(ordCard).join("");
+  newSheet();
+}
+function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o => o.id === c.dataset.id); }
+["ords","doneL"].forEach(id => {
+  $(id).addEventListener("click", e => {
+    const o = findOrd(e.target); if (!o) return;
+    const hv = e.target.closest("[data-hv]"), tg = e.target.closest("[data-tg]"), sd = e.target.closest("[data-send]");
+    if (hv) { const velasN = o.velas.map((v,i) => i === +hv.dataset.hv ? {...v, hecha: !v.hecha} : v); putOrder({...o, velas: velasN}); if (!o.velas[+hv.dataset.hv].hecha) toast("¡Muy bien! Vela lista"); }
+    else if (tg) putOrder({...o, [tg.dataset.tg]: !o[tg.dataset.tg]});
+    else if (sd && sd.getAttribute("aria-disabled") === "true") { e.preventDefault(); const i = sd.closest(".acts").querySelector("[data-tel]"); i.focus(); toast("Escribe el WhatsApp del cliente"); }
+    else if (sd) setTimeout(() => party("¡Recibo enviado!", `Le mandaste el recibo a ${o.cliente}.`), 400);
+  });
+  $(id).addEventListener("input", e => {
+    if (!e.target.matches("[data-tel]")) return;
+    const o = findOrd(e.target); if (!o) return;
+    const tmp = {...o, whatsapp: e.target.value}, ok = phone(tmp.whatsapp).length >= 10;
+    const a = e.target.closest(".acts").querySelector("[data-send]");
+    a.href = ok ? waLink(tmp) : "#taller"; a.setAttribute("aria-disabled", !ok);
+  });
+  $(id).addEventListener("change", e => {
+    if (!e.target.matches("[data-tel]")) return;
+    const o = findOrd(e.target); if (o && o.whatsapp !== e.target.value.trim()) putOrder({...o, whatsapp: e.target.value.trim()});
+  });
+});
+
+/* nuevo pedido */
+const talW = Builder($("talW"), tal, {id:"t", para:false, addTxt:"Agregar", change: newSheet, add: v => { delete v.para; tal.items.push(v); toast("Vela agregada"); }});
+function draft(){
+  return {id:"r" + num(nextNum()), numero:nextNum(), fecha:hoy(), cliente:tal.cliente.trim(), whatsapp:tal.tel.trim(),
+    velas:tal.items.map(v => ({forma:v.forma, c1:v.c1, c2:v.c2 || null, esc:v.esc || null, aroma:v.aroma, q:v.q, hecha:false})), pagado: tal.pay === "si", entregado:false, creado:Date.now()};
+}
+function newSheet(){
+  if (!$("talSheet")) return;
+  $("talSheet").innerHTML = sheetHTML(tal.items, {...tal.b, q:tal.q}, {title:"Nuevo pedido", empty:"Arma cada vela y toca “Agregar al pedido”."});
+  document.querySelectorAll("[data-pay]").forEach(b => b.classList.toggle("on", b.dataset.pay === tal.pay));
+  const o = draft(), okB = o.velas.length && o.cliente, okT = phone(o.whatsapp).length >= 10;
+  $("saveN").setAttribute("aria-disabled", !okB);
+  const a = $("sendN"); a.setAttribute("aria-disabled", !(okB && okT)); a.href = okB && okT ? waLink(o) : "#taller";
+  $("nHint").textContent = !o.velas.length ? "Primero agrega las velas." : !o.cliente ? "Escribe el nombre del cliente." : !okT ? "Para enviar el recibo, escribe el WhatsApp del cliente." : "¡Listo para enviar!";
+  save();
+}
+$("talSheet").addEventListener("click", e => { const r = e.target.closest("[data-rm]"); if (r) { tal.items.splice(+r.dataset.rm, 1); newSheet(); } });
+$("rNom").addEventListener("input", e => { tal.cliente = e.target.value; newSheet(); });
+$("rTel").addEventListener("input", e => { tal.tel = e.target.value; newSheet(); });
+document.querySelectorAll("[data-pay]").forEach(b => b.onclick = () => { tal.pay = b.dataset.pay; newSheet(); });
+function commit(sent){
+  const o = draft(); addOrder(o);
+  tal.items = []; tal.cliente = ""; tal.tel = ""; tal.pay = "no"; $("rNom").value = ""; $("rTel").value = "";
+  newSheet();
+  setTimeout(() => { party(sent ? "¡Recibo enviado!" : "¡Pedido guardado!", `El pedido de ${o.cliente} ya está en tu lista.`); document.querySelector('[data-tab="ped"]').click(); }, 350);
+}
+$("saveN").onclick = () => { if ($("saveN").getAttribute("aria-disabled") === "true") { toast($("nHint").textContent); return; } commit(false); };
+$("sendN").addEventListener("click", e => { if ($("sendN").getAttribute("aria-disabled") === "true") { e.preventDefault(); toast($("nHint").textContent); return; } commit(true); });
+
+/* ====== fotos: Claude reconoce la vela y la pone en el pedido ====== */
+let assetsCap = null, sampleCap = null, canImg = false;
+(async () => { try { assetsCap = await window.claude?.use?.("assets"); } catch (e) {} })();
+(async () => { try { sampleCap = await window.claude?.use?.("sample"); if (sampleCap) { const l = await sampleCap.limits().catch(() => null); canImg = !!l?.images; } } catch (e) {} })();
+const FM = {blob:null, url:"", sel:new Set(), sug:[], all:false};
+const pendingList = () => ORD.filter(o => !o.entregado).sort((a,b) => a.numero - b.numero).flatMap(o => o.velas.map((v,i) => ({ref:o.id + ":" + i, o, i, v}))).filter(x => !x.v.foto);
+async function toJpeg(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), "image/jpeg", .86));
+  } finally { URL.revokeObjectURL(url); }
+}
+const thinkHTML = `<div class="think">${ICON.estrella}${ICON.corazon}${ICON.luna}</div>`;
+function pickRow(x){
+  return `<button type="button" data-ref="${esc(x.ref)}" class="${FM.sel.has(x.ref) ? "on" : ""}" aria-pressed="${FM.sel.has(x.ref)}"><span class="t tile ${x.v.aroma}">${candle(x.v)}</span><span><b>${esc(x.o.cliente)}</b><small>${esc(desc(x.v))}</small>${x.why ? `<small>${esc(x.why)}</small>` : ""}</span><i></i></button>`;
+}
+function fmRender(state, note){
+  const P = pendingList(), body = $("fmBody");
+  if (state === "think") { body.innerHTML = `<h3>Mirando tu foto…</h3><p class="msg">Estoy buscando de qué pedido es esta vela.</p>${thinkHTML}<div class="acts2"><button type="button" class="btn ghost" data-fm="close">Cancelar</button></div>`; return; }
+  if (!P.length) { body.innerHTML = `<h3>No hay velas pendientes</h3><p class="msg">Todas las velas de tus pedidos activos ya tienen foto.</p><div class="acts2"><button type="button" class="btn ghost" data-fm="close">Cerrar</button></div>`; return; }
+  const sug = FM.sug.map(m => ({...P.find(x => x.ref === m.ref), why:m.why})).filter(x => x.o);
+  const list = FM.all || !sug.length ? P : sug;
+  const title = FM.all || !sug.length ? "¿De quién es esta vela?" : sug.length > 1 ? "¡Encontré tus velas!" : "¡Creo que es esta!";
+  const msg = note || (FM.all || !sug.length ? "Toca la vela que hiciste. Puedes tocar varias si salen en la foto." : "Revisa que esté bien y toca Guardar.");
+  body.innerHTML = `<h3>${title}</h3><p class="msg">${esc(msg)}</p><div class="pick">${list.map(pickRow).join("")}</div>
+    <div class="acts2"><button type="button" class="btn wa" data-fm="save" aria-disabled="${!FM.sel.size}">¡Sí, guardar!</button>${!FM.all && sug.length ? `<button type="button" class="linkb" data-fm="all">No es ninguna de estas</button>` : ""}<button type="button" class="btn ghost" data-fm="close">Cancelar</button></div>`;
+}
+let fmCtl = null;
+function fmClose(){ fmCtl?.abort(); $("fm").classList.remove("open"); if (FM.url) URL.revokeObjectURL(FM.url); FM.blob = null; FM.url = ""; }
+$("fotoIn").addEventListener("change", async e => {
+  const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+  FM.sel = new Set(); FM.sug = []; FM.all = false;
+  try { FM.blob = await toJpeg(f); } catch (err) { toast("No pude abrir esa foto. Prueba con otra."); return; }
+  FM.url = URL.createObjectURL(FM.blob); $("fmImg").src = FM.url; $("fm").classList.add("open");
+  const P = pendingList();
+  if (!P.length) { fmRender("pick"); return; }
+  if (!sampleCap || !canImg) { FM.all = true; fmRender("pick"); return; }
+  fmRender("think");
+  const list = P.map(x => ({ref:x.ref, cliente:x.o.cliente, vela:desc(x.v), olor:aromaTxt(x.v.aroma), yaHecha:!!x.v.hecha}));
+  const prompt = `Ayudas a Mayan, una niña de 7 años que hace velas a mano para vender. Mira la foto: muestra una o varias velas que ella hizo.
+Cómo son sus velas:
+- "Osito": vela con forma de cupcake. La copa de abajo (con rayitas) es el color "abajo"; encima tiene un montón de ositos pequeñitos en el color "arriba".
+- "Corazón": vela gruesa con forma de corazón. El color principal es la parte de arriba; si dice "con [color] abajo", tiene una capa de ese color debajo. La escarcha son puntitos brillantes.
+Los colores en la foto pueden verse más claros u oscuros por la luz.
+Estas son las velas que tiene pendientes, cada una con su ref:
+${JSON.stringify(list)}
+Di qué vela o velas de la lista aparecen en la foto. Cada vela de la foto corresponde a una sola ref, y no repitas refs. Si una vela de la foto no se parece a ninguna, no la pongas.
+Responde solo con JSON así: {"matches":[{"ref":"r0001:0","confianza":0.9,"porque":"frase corta en español, para una niña"}]}`;
+  fmCtl = new AbortController();
+  try {
+    const r = await sampleCap.json(prompt, {images:[FM.blob], signal:fmCtl.signal});
+    const okRefs = new Set(P.map(x => x.ref));
+    FM.sug = (Array.isArray(r?.matches) ? r.matches : []).filter(m => okRefs.has(String(m?.ref))).map(m => ({ref:String(m.ref), why:String(m.porque || "").slice(0, 140), c:Number(m.confianza) || 0})).sort((a,b) => b.c - a.c);
+    FM.sug.forEach(m => { if (m.c >= .5) FM.sel.add(m.ref); });
+    if (!FM.sug.length) FM.all = true;
+    fmRender("pick", FM.sug.length ? "" : "No estoy segura de cuál es. Tócala tú en la lista.");
+  } catch (err) {
+    if (err?.code === "cancelled") return;
+    FM.all = true;
+    fmRender("pick", err?.code === "not_granted" ? "Toca tú la vela que hiciste." : "No pude mirar bien la foto. Toca tú la vela que hiciste.");
+  }
+});
+$("fm").addEventListener("click", async e => {
+  const r = e.target.closest("[data-ref]"), b = e.target.closest("[data-fm]");
+  if (r) { const k = r.dataset.ref; FM.sel.has(k) ? FM.sel.delete(k) : FM.sel.add(k); r.classList.toggle("on"); r.setAttribute("aria-pressed", FM.sel.has(k)); $("fmBody").querySelector('[data-fm="save"]').setAttribute("aria-disabled", !FM.sel.size); return; }
+  if (!b) return;
+  const act = b.dataset.fm;
+  if (act === "close") fmClose();
+  else if (act === "all") { FM.all = true; fmRender("pick"); }
+  else if (act === "save") {
+    if (!FM.sel.size) { toast("Toca la vela que sale en la foto"); return; }
+    b.setAttribute("aria-disabled", "true"); b.textContent = "Guardando…";
+    let id = null;
+    if (API_URL && KEY) { try { const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(FM.blob); }); const d = await api({accion:"foto", clave:KEY, base64:b64}); if (d.ok) id = "d:" + d.id; } catch (err) { id = null; } }
+    const by = {};
+    [...FM.sel].forEach(ref => { const [oid, i] = ref.split(":"); (by[oid] ||= []).push(+i); });
+    const names = [];
+    Object.entries(by).forEach(([oid, idxs]) => {
+      const o = ORD.find(x => x.id === oid); if (!o) return;
+      names.push(o.cliente);
+      putOrder({...o, velas: o.velas.map((v,i) => idxs.includes(i) ? {...v, hecha:true, ...(id ? {foto:id} : {})} : v)});
+    });
+    fmClose();
+    party("¡Foto guardada!", id ? `La puse en el pedido de ${[...new Set(names)].join(" y ")}.` : `Marqué la vela de ${[...new Set(names)].join(" y ")} como lista. La foto no se pudo guardar aquí.`);
+  }
+});
+
+/* ====== Excel ====== */
+function tablas(){
+  const ped = [["Recibo","Fecha","Cliente","WhatsApp","Velas","Total","Pagado","Entregado","Detalle"]];
+  const vel = [["Recibo","Fecha","Cliente","Forma","Color 1","Color 2","Escarcha","Olor","Cantidad","Valor","Hecha"]];
+  const cli = {};
+  [...ORD].sort((a,b) => a.numero - b.numero).forEach(o => {
+    const n = cant(o), w = phone(o.whatsapp) ? "+" + phone(o.whatsapp) : "";
+    ped.push([num(o.numero), o.fecha, o.cliente, w, n, n*PRECIO, o.pagado ? "Sí" : "No", o.entregado ? "Sí" : "No", o.velas.map(v => `${v.q} x ${desc(v)} (${aromaTxt(v.aroma)})`).join("; ")]);
+    o.velas.forEach(v => vel.push([num(o.numero), o.fecha, o.cliente, v.forma === "osito" ? "Osito" : "Corazón", COL[v.c1]?.[0] || "", COL[v.c2]?.[0] || "", ESC[v.esc]?.[0] || "Sin escarcha", aromaTxt(v.aroma), v.q, v.q*PRECIO, v.hecha ? "Sí" : "No"]));
+    const k = w || o.cliente;
+    const c = cli[k] ||= {n:o.cliente, w, p:0, v:0, t:0, f:o.fecha};
+    c.p++; c.v += n; c.t += n*PRECIO; c.f = o.fecha;
+  });
+  return {ped, vel, cl:[["Cliente","WhatsApp","Pedidos","Velas","Total comprado","Último pedido"], ...Object.values(cli).map(c => [c.n, c.w, c.p, c.v, c.t, c.f])]};
+}
+const loadX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+$("xls").onclick = async () => {
+  if (!ORD.length) { toast("Todavía no hay pedidos"); return; }
+  try {
+    await loadX();
+    const t = tablas(), wb = XLSX.utils.book_new();
+    [["Pedidos",t.ped,[9,12,22,16,7,10,8,10,70]],["Velas",t.vel,[9,12,22,10,16,16,14,10,9,10,8]],["Clientes",t.cl,[22,16,9,8,15,14]]].forEach(([n,rows,w]) => { const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = w.map(x => ({wch:x})); XLSX.utils.book_append_sheet(wb, ws, n); });
+    XLSX.writeFile(wb, `Pedidos Velas de Mayan ${hoy()}.xlsx`);
+  } catch (e) { toast("No se pudo descargar. Prueba “Copiar tabla”."); }
+};
+$("copyT").onclick = async () => {
+  if (!ORD.length) { toast("Todavía no hay pedidos"); return; }
+  try { await navigator.clipboard.writeText(tablas().ped.map(r => r.join("\t")).join("\n")); toast("Tabla copiada. Pégala en Excel."); } catch (e) { toast("No se pudo copiar"); }
+};
+
+$("hojaL").href = HOJA_URL;
+/* ====== inicio ====== */
+const start = d => {
+  if (d?.shop?.b?.forma && d?.tal?.b?.forma) { Object.assign(shop, d.shop); Object.assign(shop.b, d.shop.b); Object.assign(tal, d.tal); Object.assign(tal.b, d.tal.b); shopW.render(); talW.render(); }
+  $("rNom").value = tal.cliente; $("rTel").value = tal.tel;
+  shopSheet(); newSheet();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+
+}
+</script>
+</body>
+</html>
