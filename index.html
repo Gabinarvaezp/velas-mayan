@@ -107,8 +107,8 @@ header .wrap{display:flex;align-items:center;gap:8px;height:100%}
 .seg svg{width:44px;height:44px;flex:none}
 .seg .on{border-color:var(--pink);background:var(--pink2)}
 .seg .on.lavanda{border-color:var(--lav);background:var(--lavB)}.seg .on.vainilla{border-color:#d9a72b;background:var(--van)}
-.sw2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-@media(min-width:560px){.sw2{grid-template-columns:repeat(13,minmax(0,1fr))}}
+.sw2{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.sw2{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .sw2 .s{border:0;background:none;padding:0;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;min-height:40px}
 .sw2 .s i{width:100%;height:100%;max-width:46px;max-height:46px;border-radius:50%;display:block;box-shadow:inset 0 -5px 0 rgba(0,0,0,.13),0 0 0 2px var(--line)}
 .sw2 .s.on i{box-shadow:inset 0 -5px 0 rgba(0,0,0,.13),0 0 0 3px var(--card),0 0 0 6px var(--pink)}
@@ -337,6 +337,8 @@ const COL = {
   morado:["Morado","#8e5bd0"], verde:["Verde","#40a65a"], verde_claro:["Verde claro","#a9dfae"],
   verde_oscuro:["Verde oscuro","#1f6b45"], cafe:["Café","#8b5a3c"], blanco:["Blanco","#ffffff"]
 };
+// Colores que Mayan tiene (los demás quedan solo para dibujar pedidos viejos)
+const PICK = ["amarillo","naranja","verde","morado","rojo","cafe","amarillo_claro","verde_claro","naranja_claro"];
 const ESC = {roja:["Roja","#e03131"],verde:["Verde","#62c46e"],dorada:["Dorada","#e8b923"],plateada:["Plateada","#c3c9d3"],rosada:["Rosada","#f06595"],morada:["Morada","#9c6ade"]};
 const BANDS = ["light-dark(#ffe0d9,#4a2a26)","light-dark(#dcefe3,#1f3a2e)","light-dark(#fff0c8,#3d3420)","light-dark(#ffdfe3,#46262c)","light-dark(#ebe3fb,#2f2848)"];
 const $ = id => document.getElementById(id);
@@ -436,7 +438,7 @@ const PRESETS = [
   {n:"Nieve", b:{forma:"osito",c1:"rojo",c2:"blanco",esc:null,aroma:"vainilla"}},
   {n:"Lila", b:{forma:"corazon",c1:"morado",c2:null,esc:"roja",aroma:"lavanda"}},
   {n:"Sol", b:{forma:"osito",c1:"amarillo_claro",c2:"naranja_claro",esc:null,aroma:"vainilla"}},
-  {n:"Princesa", b:{forma:"corazon",c1:"rosado",c2:null,esc:"dorada",aroma:"vainilla"}}
+  {n:"Princesa", b:{forma:"corazon",c1:"morado",c2:null,esc:"dorada",aroma:"vainilla"}}
 ];
 const fresh = () => ({forma:"osito", c1:"rojo", c2:"verde", esc:null, aroma:"vainilla"});
 const SPARK = Array.from({length: 14}, (_, i) => [8 + (i*37)%84, 10 + (i*53)%70, (i%5)*.35]);
@@ -444,7 +446,7 @@ function Builder(root, st, opt){
   const lab1 = () => st.b.forma === "osito" ? "Color de los ositos" : "Color del corazón";
   const lab2 = () => st.b.forma === "osito" ? "Color del cupcake" : "Color de abajo";
   const valTxt = k => { const b = st.b; return k === "c1" ? COL[b.c1]?.[0] : k === "c2" ? (b.c2 ? COL[b.c2][0] : "ninguno") : (b.esc ? ESC[b.esc][0] : "sin escarcha"); };
-  const row = (k, val, none) => `<div class="sw2">${none ? `<button type="button" class="s none ${!val?"on":""}" data-k="${k}" data-v="" aria-label="${none}" title="${none}" aria-pressed="${!val}"><i></i></button>` : ""}${Object.entries(k === "esc" ? ESC : COL).map(([key,[n,h]]) => `<button type="button" class="s ${k==="esc"?"gl":""} ${val===key?"on":""}" data-k="${k}" data-v="${key}" aria-label="${n}" title="${n}" aria-pressed="${val===key}"><i style="background-color:${h}"></i></button>`).join("")}</div>`;
+  const row = (k, val, none) => `<div class="sw2">${none ? `<button type="button" class="s none ${!val?"on":""}" data-k="${k}" data-v="" aria-label="${none}" title="${none}" aria-pressed="${!val}"><i></i></button>` : ""}${(k === "esc" ? Object.entries(ESC) : PICK.map(c => [c, COL[c]])).map(([key,[n,h]]) => `<button type="button" class="s ${k==="esc"?"gl":""} ${val===key?"on":""}" data-k="${k}" data-v="${key}" aria-label="${n}" title="${n}" aria-pressed="${val===key}"><i style="background-color:${h}"></i></button>`).join("")}</div>`;
   function pv(){
     const b = st.b;
     const sp = b.esc ? `<div class="spk">${SPARK.map(([x,y,d]) => `<i style="left:${x}%;top:${y}%;animation-delay:${d}s;background:${ESC[b.esc][1]}"></i>`).join("")}</div>` : "";
@@ -499,7 +501,7 @@ function save(){ try { localStorage.setItem("mayan_v2", JSON.stringify(S)); } ca
 window.claude?.hot?.snapshot?.(() => S);
 
 /* ====== tienda ====== */
-$("hart").innerHTML = candle({forma:"osito",c1:"rojo",c2:"verde"}) + candle({forma:"corazon",c1:"rosado",c2:null,esc:"dorada"});
+$("hart").innerHTML = candle({forma:"osito",c1:"rojo",c2:"verde"}) + candle({forma:"corazon",c1:"morado",c2:null,esc:"dorada"});
 const shop = S.shop;
 function addToCart(v){ shop.cart.push(v); shopSheet(); toast("¡Vela agregada a tu pedido!"); }
 const shopW = Builder($("shopW"), shop, {id:"s", para:false, addTxt:"Agregar", change(){}, add: v => addToCart(v)});
