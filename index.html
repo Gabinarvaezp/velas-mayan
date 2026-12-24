@@ -235,6 +235,8 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
 .edit .x{border:0;background:none;color:var(--soft);font-size:24px;font-weight:900;width:44px;height:44px}
 .edit .two .btn{min-height:50px;font-size:16px;padding:8px 12px}
 .btn.del{background:#c0392b;box-shadow:0 5px 0 #8e2a20}
+.nh{font-size:24px;margin:4px 0 4px}
+#nuevos{margin-bottom:16px}
 .edbtn{border:0;background:none;color:var(--lavT);font-weight:900;text-decoration:underline;min-height:44px;align-self:center}
 .telok{margin:0;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.telok b{color:var(--ink)}
 .done{margin-top:20px}
@@ -292,6 +294,7 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
     <div class="tabs"><button type="button" class="on" data-tab="ped">Mis pedidos</button><button type="button" data-tab="new">Nuevo pedido</button></div>
     <div id="tabPed">
       <div class="foto" id="fotoBox"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="56" height="42" rx="10" fill="#fff"/><rect x="22" y="8" width="20" height="10" rx="4" fill="#fff"/><circle cx="32" cy="35" r="13" fill="#e5539a"/><circle cx="32" cy="35" r="7" fill="#fff"/><circle cx="50" cy="22" r="3" fill="#ffcf3f"/></svg><div><h4>¿Terminaste una vela?</h4><p>Tómale una foto y toca de qué cliente es.</p></div><label class="btn" for="fotoIn">Subir foto</label><input type="file" id="fotoIn" accept="image/*" hidden></div>
+      <div id="nuevos"></div>
       <div class="hacer" id="hacer"></div>
       <div class="ords" id="ords"></div>
       <details class="done" id="doneW"><summary id="doneS">Pedidos entregados</summary><div class="ords" id="doneL"></div></details>
@@ -511,7 +514,7 @@ function orderLink(){
   const n = shop.cart.reduce((a,v) => a + v.q, 0), nom = shop.nombre.trim(), a = $("sendO");
   const ok = n > 0 && nom;
   a.setAttribute("aria-disabled", !ok);
-  $("oHint").textContent = !n ? "Primero agrega al menos una vela." : !nom ? "Escribe tu nombre para enviar el pedido." : "Se abre WhatsApp con tu pedido listo para Mayan (320 316 4814). Ella te responde con tu recibo.";
+  $("oHint").textContent = !n ? "Primero agrega al menos una vela." : !nom ? "Escribe tu nombre para enviar el pedido." : "Se abre WhatsApp con tu pedido listo para Mayan (320 316 4814). Recuerda tocar Enviar en WhatsApp.";
   if (!ok) { a.href = "#pedido"; return; }
   const parts = groups(shop.cart).map(([name, vs]) => `*${name}* (${velas(vs.reduce((s,v) => s + v.q, 0))})\n` + vs.map(v => `• ${v.q > 1 ? v.q + " x " : ""}${desc(v)} — ${aromaTxt(v.aroma).toLowerCase()}`).join("\n"));
   const txt = `Hola Mayan, quiero hacer un pedido de velas.\n\n*Nombre:* ${nom}${shop.tel ? `\n*Celular:* ${telFmt(shop.tel)}` : ""}\n\n${parts.join("\n\n")}\n\n*Total: ${velas(n)} — ${money(n*PRECIO)}*`;
@@ -521,9 +524,17 @@ $("pedido").addEventListener("click", e => {
   const r = e.target.closest("[data-rm]"); if (r) { shop.cart.splice(+r.dataset.rm, 1); shopSheet(); return; }
   const a = e.target.closest("#sendO"); if (a && a.getAttribute("aria-disabled") === "true") { e.preventDefault(); $("cNombre")?.focus(); return; }
   if (a) {
+    e.preventDefault();
+    if (a.dataset.busy) return;
+    a.dataset.busy = "1"; a.textContent = "Guardando tu pedido…";
+    const url = a.href;
     const pedido = {cliente: shop.nombre.trim(), whatsapp: phone(shop.tel || ""), velas: shop.cart.map(v => ({...v})), detalle: detalleTxt({velas: shop.cart})};
-    if (API_URL) api({accion:"nuevo", pedido}, true).catch(() => {});
-    setTimeout(() => { shop.cart = []; shopSheet(); toast("¡Gracias! Tu pedido le llegó a Mayan."); }, 1200);
+    const guardar = API_URL ? Promise.race([api({accion:"nuevo", pedido}), new Promise(r => setTimeout(r, 6000))]).catch(() => {}) : Promise.resolve();
+    guardar.then(() => {
+      shop.cart = []; shopSheet();
+      toast("¡Listo! Ahora toca Enviar en WhatsApp para que le llegue a Mayan.");
+      location.href = url;
+    });
   }
 });
 $("pedido").addEventListener("input", e => { if (e.target.id === "cNombre") { shop.nombre = e.target.value; orderLink(); save(); } if (e.target.id === "cTel") { shop.tel = e.target.value; orderLink(); save(); } });
@@ -658,6 +669,13 @@ function editCard(o, i){
         : `<div class="two"><button type="button" class="btn ghost" data-ecan>Cancelar</button><button type="button" class="btn wa" data-esave aria-disabled="${!E.velas.length || !E.cliente.trim()}">Guardar</button></div><button type="button" class="edbtn" data-edel style="color:#c0392b">Borrar pedido</button>`}
     </div></div>`;
 }
+function nuevoCard(o, i){
+  const n = cant(o);
+  return `<div class="ord nuevo" data-nid="${esc(o.id)}"><div class="gh" style="background:var(--sun)"><h4>${esc(o.cliente)}</h4><span>${velas(n)} · ${money(n*PRECIO)}</span></div>
+    ${o.velas.map(v => rowHTML(v, {end: v.para ? `<span class="st">para ${esc(v.para)}</span>` : ""})).join("")}
+    <div class="acts">${phone(o.whatsapp).length >= 10 ? `<p class="telok">WhatsApp: <b>${esc(telFmt(o.whatsapp))}</b></p>` : ""}
+    <button type="button" class="btn wa" data-conf>Sí, me escribió</button><button type="button" class="btn ghost" data-noconf>No me escribió, borrar</button></div></div>`;
+}
 function ordCard(o, i){
   if (EDIT && EDIT.id === o.id) return editCard(o, i);
   const n = cant(o), tel = phone(o.whatsapp), okTel = tel.length >= 10;
@@ -670,12 +688,14 @@ function ordCard(o, i){
 }
 function refresh(){
   if (!unlocked) return;
-  const all = ORD.reduce((a,o) => a + cant(o), 0);
-  $("sV").textContent = all;
-  $("sG").textContent = money(ORD.filter(o => o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
-  $("sP").textContent = money(ORD.filter(o => !o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
-  const act = ORD.filter(o => !o.entregado).sort((a,b) => a.numero - b.numero);
-  const done = ORD.filter(o => o.entregado).sort((a,b) => b.numero - a.numero);
+  const OK = ORD.filter(o => o.confirmado !== false);
+  $("sV").textContent = OK.reduce((a,o) => a + cant(o), 0);
+  $("sG").textContent = money(OK.filter(o => o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
+  $("sP").textContent = money(OK.filter(o => !o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
+  const nuevos = ORD.filter(o => o.confirmado === false).sort((a,b) => a.numero - b.numero);
+  $("nuevos").innerHTML = nuevos.length ? `<h4 class="nh">Pedidos nuevos por confirmar (${nuevos.length})</h4><p class="hint left" style="margin:0 0 12px">Llegaron por la página. Revisa que el cliente te haya escrito por WhatsApp.</p><div class="ords">${nuevos.map(nuevoCard).join("")}</div>` : "";
+  const act = ORD.filter(o => !o.entregado && o.confirmado !== false).sort((a,b) => a.numero - b.numero);
+  const done = ORD.filter(o => o.entregado && o.confirmado !== false).sort((a,b) => b.numero - a.numero);
   const pend = act.flatMap(o => o.velas.filter(v => !v.hecha));
   $("hacer").innerHTML = act.length ? (pend.length ? hayQue(pend).replace('class="hay"','style="all:unset;display:block"').replace("Hay que hacer", `Te faltan ${velas(pend.reduce((a,v) => a + v.q, 0))} por hacer`) : `<h4>¡Ya hiciste todas las velas!</h4><p class="hint" style="text-align:left">Ahora márcalas como entregadas cuando las lleves.</p>`) : `<h4>No tienes pedidos activos</h4><p class="hint" style="text-align:left">Toca “Nuevo pedido” para agregar uno.</p>`;
   $("ords").innerHTML = act.map(ordCard).join("");
@@ -724,6 +744,13 @@ function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o 
     if (!e.target.matches("[data-tel]")) return;
     const o = findOrd(e.target); if (o && o.whatsapp !== e.target.value.trim()) putOrder({...o, whatsapp: e.target.value.trim()});
   });
+});
+
+$("nuevos").addEventListener("click", e => {
+  const c = e.target.closest("[data-nid]"); if (!c) return;
+  const o = ORD.find(x => x.id === c.dataset.nid); if (!o) return;
+  if (e.target.closest("[data-conf]")) { putOrder({...o, confirmado: true}); toast(`Pedido de ${o.cliente} confirmado`); }
+  else if (e.target.closest("[data-noconf]")) { delOrder(o.id); toast("Pedido borrado"); }
 });
 
 /* nuevo pedido */

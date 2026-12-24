@@ -66,7 +66,9 @@ function leer() {
     o.whatsapp = String(r[C.whatsapp - 1] || "");
     o.pagado = /^s/i.test(String(r[C.pagado - 1]));
     o.entregado = /^s/i.test(String(r[C.entregado - 1]));
-    o.origen = String(r[C.origen - 1] || "");
+    const origen = String(r[C.origen - 1] || "");
+    o.confirmado = !/por confirmar/i.test(origen);
+    o.origen = origen.replace(/\s*\(por confirmar\)/i, "");
     o.velas = Array.isArray(o.velas) ? o.velas : [];
     return o;
   });
@@ -88,7 +90,7 @@ function fila(o) {
   const cant = o.velas.reduce((a, v) => a + v.q, 0), hechas = o.velas.filter(v => v.hecha).reduce((a, v) => a + v.q, 0);
   return {
     izq: [o.id, "'" + String(o.numero).padStart(4, "0"), o.fecha, o.cliente, o.whatsapp, o.detalle, cant],
-    der: [o.pagado ? "Sí" : "No", o.entregado ? "Sí" : "No", o.origen, hechas, JSON.stringify(o)]
+    der: [o.pagado ? "Sí" : "No", o.entregado ? "Sí" : "No", o.origen + (o.confirmado === false ? " (por confirmar)" : ""), hechas, JSON.stringify(o)]
   };
 }
 
@@ -107,7 +109,7 @@ function nuevo(p, taller) {
   const o = Object.assign(limpiar(p), {
     id: "r" + String(numero).padStart(4, "0"), numero: numero,
     fecha: Utilities.formatDate(new Date(), ZONA, "yyyy-MM-dd"),
-    pagado: taller ? !!p.pagado : false, entregado: false, origen: taller ? "Taller" : "Cliente", creado: Date.now()
+    pagado: taller ? !!p.pagado : false, entregado: false, origen: taller ? "Taller" : "Cliente", confirmado: taller, creado: Date.now()
   });
   if (!o.velas.length) throw new Error("sin velas");
   escribir(Math.max(sh.getLastRow(), 1) + 1, o);
@@ -122,7 +124,8 @@ function guardar(p) {
   const antes = leer().find(o => o.id === String(p.id)) || {};
   const o = Object.assign({}, antes, limpiar(Object.assign({}, antes, p)), {
     id: antes.id, numero: antes.numero, fecha: antes.fecha, origen: antes.origen, creado: antes.creado,
-    pagado: !!p.pagado, entregado: !!p.entregado
+    pagado: !!p.pagado, entregado: !!p.entregado,
+    confirmado: p.confirmado != null ? !!p.confirmado : antes.confirmado !== false
   });
   if (!o.detalle) o.detalle = antes.detalle || "";
   escribir(i + 2, o);
