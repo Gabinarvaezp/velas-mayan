@@ -227,6 +227,15 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
 .acts .two button{border:3px solid var(--line);background:var(--bg);border-radius:18px;min-height:54px;font-family:var(--fd);font-size:18px;font-weight:600}
 .acts .two button.on{border-color:#1fa855;background:light-dark(#dff6e7,#1d3b29);color:light-dark(#147a3c,#8be0ad)}
 .acts .btn{width:100%}
+.edit{padding:12px 14px 16px;display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--line)}
+.edit .er{display:grid;grid-template-columns:54px minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.edit .er .tile{width:54px;height:54px}.edit .er .tile svg{width:42px;height:42px}
+.edit .er b{font-size:15px;line-height:1.3}
+.edit .qty button{width:40px;height:44px;font-size:22px}
+.edit .x{border:0;background:none;color:var(--soft);font-size:24px;font-weight:900;width:44px;height:44px}
+.edit .two .btn{min-height:50px;font-size:16px;padding:8px 12px}
+.btn.del{background:#c0392b;box-shadow:0 5px 0 #8e2a20}
+.edbtn{border:0;background:none;color:var(--lavT);font-weight:900;text-decoration:underline;min-height:44px;align-self:center}
 .telok{margin:0;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.telok b{color:var(--ink)}
 .done{margin-top:20px}
 .done summary{font-family:var(--fd);font-size:22px;font-weight:600;cursor:pointer;padding:12px 4px;min-height:44px}
@@ -558,8 +567,14 @@ async function cargar(){
     else setSync("No se pudo leer la hoja");
   } catch (e) { setSync("Sin internet · mostrando lo último guardado"); }
 }
-setInterval(() => { if (unlocked && !document.hidden) cargar(); }, 15000);
+setInterval(() => { if (unlocked && !document.hidden && !EDIT) cargar(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && unlocked) cargar(); });
+async function delOrder(id){
+  ORD = ORD.filter(x => x.id !== id); refresh(); saveLocal();
+  if (!API_URL || !KEY) return;
+  try { const d = await api({accion:"borrar", clave:KEY, id}); if (!d.ok) toast("No se pudo borrar en la hoja. Revisa que actualizaste Apps Script."); }
+  catch (e) { toast("Sin internet: no se borró en la hoja."); }
+}
 async function putOrder(o){
   const i = ORD.findIndex(x => x.id === o.id);
   if (i >= 0) ORD[i] = o; else ORD.push(o);
@@ -630,14 +645,27 @@ function reciboTxt(o){
 const waLink = o => `https://wa.me/${phone(o.whatsapp)}?text=${encodeURIComponent(reciboTxt(o))}`;
 
 const telFmt = t => { const d = String(t || "").replace(/\D/g, "").replace(/^57(?=3\d{9}$)/, ""); return d.length === 10 ? `${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}` : String(t || ""); };
+let EDIT = null;
+function editCard(o, i){
+  const E = EDIT, n = E.velas.reduce((a,v) => a + v.q, 0);
+  return `<div class="ord" data-id="${esc(o.id)}"><div class="gh" style="background:${BANDS[i % BANDS.length]}"><h4>Editar pedido</h4><span>${velas(n)} · ${money(n*PRECIO)}</span></div>
+    <div class="edit">
+      <div class="field"><label for="en_${esc(o.id)}">Nombre del cliente</label><input id="en_${esc(o.id)}" data-ef="cliente" value="${esc(E.cliente)}" autocomplete="off"></div>
+      <div class="field"><label for="et_${esc(o.id)}">WhatsApp</label><input id="et_${esc(o.id)}" data-ef="whatsapp" inputmode="tel" value="${esc(E.whatsapp)}" placeholder="300 123 4567" autocomplete="off"></div>
+      ${E.velas.map((v,vi) => `<div class="er"><span class="tile ${v.aroma}">${candle(v)}</span><b>${esc(desc(v))} · ${aromaTxt(v.aroma).toLowerCase()}</b><div class="qty"><button type="button" data-eq="${vi}" data-d="-1" aria-label="Menos">−</button><span>${v.q}</span><button type="button" data-eq="${vi}" data-d="1" aria-label="Más">+</button></div><button type="button" class="x" data-erm="${vi}" aria-label="Quitar vela">×</button></div>`).join("") || `<p class="hint">El pedido no tiene velas. Si ya no lo quieren, bórralo.</p>`}
+      ${E.borrar ? `<p style="margin:0;font-weight:900;text-align:center">¿Segura que quieres borrar el pedido de ${esc(o.cliente)}?</p><div class="two"><button type="button" class="btn del" data-edel2>Sí, borrar</button><button type="button" class="btn ghost" data-enob>No</button></div>`
+        : `<div class="two"><button type="button" class="btn ghost" data-ecan>Cancelar</button><button type="button" class="btn wa" data-esave aria-disabled="${!E.velas.length || !E.cliente.trim()}">Guardar</button></div><button type="button" class="edbtn" data-edel style="color:#c0392b">Borrar pedido</button>`}
+    </div></div>`;
+}
 function ordCard(o, i){
+  if (EDIT && EDIT.id === o.id) return editCard(o, i);
   const n = cant(o), tel = phone(o.whatsapp), okTel = tel.length >= 10;
   return `<div class="ord" data-id="${esc(o.id)}"><div class="gh" style="background:${BANDS[i % BANDS.length]}"><h4>${esc(o.cliente)}</h4><span>${velas(n)} · ${money(n*PRECIO)}</span></div>
     ${o.velas.map((v,vi) => rowHTML(v, {tag:"button", cls: v.hecha ? "ok" : "", attr:`type="button" data-hv="${vi}" aria-pressed="${!!v.hecha}"`, end:`<span class="st">${v.hecha ? "¡Lista!" : "Toca cuando la termines"}</span>`})).join("")}
     <div class="acts"><div class="two"><button type="button" data-tg="pagado" class="${o.pagado?"on":""}">${o.pagado ? "Ya pagó" : "¿Ya pagó?"}</button><button type="button" data-tg="entregado" class="${o.entregado?"on":""}">${o.entregado ? "Entregado" : "¿Entregado?"}</button></div>
     ${okTel ? `<p class="telok">WhatsApp: <b>${esc(telFmt(o.whatsapp))}</b> <button type="button" class="linkb" data-edtel>Cambiar</button></p>` : ""}
     <div class="tel" ${okTel ? "hidden" : ""}><div class="field"><label for="t_${esc(o.id)}">WhatsApp de ${esc(o.cliente)}</label><input id="t_${esc(o.id)}" data-tel inputmode="tel" value="${esc(o.whatsapp || "")}" placeholder="300 123 4567" autocomplete="off"></div></div>
-    <a class="btn wa" data-send target="_blank" rel="noopener" href="${okTel ? waLink(o) : "#taller"}" aria-disabled="${!okTel}">Enviar recibo a ${esc(o.cliente)}</a></div></div>`;
+    <a class="btn wa" data-send target="_blank" rel="noopener" href="${okTel ? waLink(o) : "#taller"}" aria-disabled="${!okTel}">Enviar recibo a ${esc(o.cliente)}</a><button type="button" class="edbtn" data-ed>Editar o borrar pedido</button></div></div>`;
 }
 function refresh(){
   if (!unlocked) return;
@@ -659,6 +687,23 @@ function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o 
 ["ords","doneL"].forEach(id => {
   $(id).addEventListener("click", e => {
     const o = findOrd(e.target); if (!o) return;
+    const t = e.target;
+    if (t.closest("[data-ed]")) { EDIT = {id:o.id, cliente:o.cliente || "", whatsapp:o.whatsapp || "", velas:o.velas.map(v => ({...v})), borrar:false}; refresh(); return; }
+    if (EDIT && EDIT.id === o.id) {
+      const q = t.closest("[data-eq]"), rm = t.closest("[data-erm]");
+      if (q) { const v = EDIT.velas[+q.dataset.eq]; v.q = Math.max(1, Math.min(50, v.q + +q.dataset.d)); refresh(); }
+      else if (rm) { EDIT.velas.splice(+rm.dataset.erm, 1); refresh(); }
+      else if (t.closest("[data-ecan]")) { EDIT = null; refresh(); }
+      else if (t.closest("[data-edel]")) { EDIT.borrar = true; refresh(); }
+      else if (t.closest("[data-enob]")) { EDIT.borrar = false; refresh(); }
+      else if (t.closest("[data-edel2]")) { const name = o.cliente; EDIT = null; delOrder(o.id); toast(`Pedido de ${name} borrado`); }
+      else if (t.closest("[data-esave]")) {
+        if (!EDIT.velas.length || !EDIT.cliente.trim()) { toast(!EDIT.velas.length ? "El pedido necesita al menos una vela" : "Escribe el nombre del cliente"); return; }
+        const nuevo = {...o, cliente: EDIT.cliente.trim(), whatsapp: EDIT.whatsapp.trim(), velas: EDIT.velas};
+        EDIT = null; putOrder(nuevo); toast("Cambios guardados");
+      }
+      return;
+    }
     const hv = e.target.closest("[data-hv]"), tg = e.target.closest("[data-tg]"), sd = e.target.closest("[data-send]");
     if (hv) { const velasN = o.velas.map((v,i) => i === +hv.dataset.hv ? {...v, hecha: !v.hecha} : v); putOrder({...o, velas: velasN}); if (!o.velas[+hv.dataset.hv].hecha) toast("¡Muy bien! Vela lista"); }
     else if (tg) putOrder({...o, [tg.dataset.tg]: !o[tg.dataset.tg]});
@@ -667,6 +712,7 @@ function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o 
     else if (sd) setTimeout(() => party("¡Recibo enviado!", `Le mandaste el recibo a ${o.cliente}.`), 400);
   });
   $(id).addEventListener("input", e => {
+    if (EDIT && e.target.dataset.ef) { EDIT[e.target.dataset.ef] = e.target.value; const sv = e.target.closest(".edit").querySelector("[data-esave]"); if (sv) sv.setAttribute("aria-disabled", !EDIT.velas.length || !EDIT.cliente.trim()); return; }
     if (!e.target.matches("[data-tel]")) return;
     const o = findOrd(e.target); if (!o) return;
     const tmp = {...o, whatsapp: e.target.value}, ok = phone(tmp.whatsapp).length >= 10;

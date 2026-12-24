@@ -33,6 +33,7 @@ function doPost(e) {
     if (!taller) return salida({ok: false, error: "clave"});
     if (d.accion === "guardar") return salida({ok: true, pedido: guardar(d.pedido || {})});
     if (d.accion === "foto") return salida({ok: true, id: foto(d.base64)});
+    if (d.accion === "borrar") return salida({ok: borrar(d.id)});
     return salida({ok: false, error: "accion"});
   } finally {
     lock.releaseLock();
@@ -126,6 +127,16 @@ function guardar(p) {
   if (!o.detalle) o.detalle = antes.detalle || "";
   escribir(i + 2, o);
   return o;
+}
+
+function borrar(id) {
+  const sh = hoja(), n = sh.getLastRow();
+  if (n < 2) return false;
+  const ids = sh.getRange(2, 1, n - 1, 1).getValues().map(r => String(r[0]));
+  const i = ids.indexOf(String(id));
+  if (i < 0) return false;
+  sh.deleteRow(i + 2);
+  return true;
 }
 
 function foto(base64) {
