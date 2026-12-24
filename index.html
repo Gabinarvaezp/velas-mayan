@@ -227,6 +227,7 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
 .acts .two button{border:3px solid var(--line);background:var(--bg);border-radius:18px;min-height:54px;font-family:var(--fd);font-size:18px;font-weight:600}
 .acts .two button.on{border-color:#1fa855;background:light-dark(#dff6e7,#1d3b29);color:light-dark(#147a3c,#8be0ad)}
 .acts .btn{width:100%}
+.telok{margin:0;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.telok b{color:var(--ink)}
 .done{margin-top:20px}
 .done summary{font-family:var(--fd);font-size:22px;font-weight:600;cursor:pointer;padding:12px 4px;min-height:44px}
 .exp{background:var(--card);border-radius:24px;padding:16px 18px;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center}
@@ -285,7 +286,7 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
       <div class="hacer" id="hacer"></div>
       <div class="ords" id="ords"></div>
       <details class="done" id="doneW"><summary id="doneS">Pedidos entregados</summary><div class="ords" id="doneL"></div></details>
-      <div class="exp"><p>Lista de todos los clientes y pedidos para Excel: hojas de pedidos, velas y clientes.</p><button class="btn" id="xls" type="button">Descargar Excel</button><button class="btn ghost" id="copyT" type="button">Copiar tabla</button><a class="btn ghost" id="hojaL" target="_blank" rel="noopener" href="#">Abrir hoja de Google</a><p class="hint" id="sync" style="flex-basis:100%"></p></div>
+      <p class="hint" id="sync" style="margin-top:20px"></p>
     </div>
     <div id="tabNew" hidden>
       <div class="ngrid">
@@ -504,7 +505,7 @@ function orderLink(){
   $("oHint").textContent = !n ? "Primero agrega al menos una vela." : !nom ? "Escribe tu nombre para enviar el pedido." : "Se abre WhatsApp con tu pedido listo para Mayan (320 316 4814). Ella te responde con tu recibo.";
   if (!ok) { a.href = "#pedido"; return; }
   const parts = groups(shop.cart).map(([name, vs]) => `*${name}* (${velas(vs.reduce((s,v) => s + v.q, 0))})\n` + vs.map(v => `• ${v.q > 1 ? v.q + " x " : ""}${desc(v)} — ${aromaTxt(v.aroma).toLowerCase()}`).join("\n"));
-  const txt = `Hola Mayan, quiero hacer un pedido de velas.\n\n*Nombre:* ${nom}\n\n${parts.join("\n\n")}\n\n*Total: ${velas(n)} — ${money(n*PRECIO)}*`;
+  const txt = `Hola Mayan, quiero hacer un pedido de velas.\n\n*Nombre:* ${nom}${shop.tel ? `\n*Celular:* ${telFmt(shop.tel)}` : ""}\n\n${parts.join("\n\n")}\n\n*Total: ${velas(n)} — ${money(n*PRECIO)}*`;
   a.href = `https://wa.me/${NEGOCIO_WA}?text=${encodeURIComponent(txt)}`;
 }
 $("pedido").addEventListener("click", e => {
@@ -516,7 +517,7 @@ $("pedido").addEventListener("click", e => {
     setTimeout(() => { shop.cart = []; shopSheet(); toast("¡Gracias! Tu pedido le llegó a Mayan."); }, 1200);
   }
 });
-$("pedido").addEventListener("input", e => { if (e.target.id === "cNombre") { shop.nombre = e.target.value; orderLink(); save(); } if (e.target.id === "cTel") { shop.tel = e.target.value; save(); } });
+$("pedido").addEventListener("input", e => { if (e.target.id === "cNombre") { shop.nombre = e.target.value; orderLink(); save(); } if (e.target.id === "cTel") { shop.tel = e.target.value; orderLink(); save(); } });
 $("pedido").addEventListener("change", e => { const i = e.target.dataset?.para; if (i != null) { shop.cart[+i].para = e.target.value.trim(); shopSheet(); } });
 
 /* ====== avisos ====== */
@@ -628,13 +629,15 @@ function reciboTxt(o){
 }
 const waLink = o => `https://wa.me/${phone(o.whatsapp)}?text=${encodeURIComponent(reciboTxt(o))}`;
 
+const telFmt = t => { const d = String(t || "").replace(/\D/g, "").replace(/^57(?=3\d{9}$)/, ""); return d.length === 10 ? `${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}` : String(t || ""); };
 function ordCard(o, i){
   const n = cant(o), tel = phone(o.whatsapp), okTel = tel.length >= 10;
   return `<div class="ord" data-id="${esc(o.id)}"><div class="gh" style="background:${BANDS[i % BANDS.length]}"><h4>${esc(o.cliente)}</h4><span>${velas(n)} · ${money(n*PRECIO)}</span></div>
     ${o.velas.map((v,vi) => rowHTML(v, {tag:"button", cls: v.hecha ? "ok" : "", attr:`type="button" data-hv="${vi}" aria-pressed="${!!v.hecha}"`, end:`<span class="st">${v.hecha ? "¡Lista!" : "Toca cuando la termines"}</span>`})).join("")}
     <div class="acts"><div class="two"><button type="button" data-tg="pagado" class="${o.pagado?"on":""}">${o.pagado ? "Ya pagó" : "¿Ya pagó?"}</button><button type="button" data-tg="entregado" class="${o.entregado?"on":""}">${o.entregado ? "Entregado" : "¿Entregado?"}</button></div>
-    <div class="tel"><div class="field"><label for="t_${esc(o.id)}">WhatsApp de ${esc(o.cliente)}</label><input id="t_${esc(o.id)}" data-tel inputmode="tel" value="${esc(o.whatsapp || "")}" placeholder="300 123 4567" autocomplete="off"></div></div>
-    <a class="btn wa" data-send target="_blank" rel="noopener" href="${okTel ? waLink(o) : "#taller"}" aria-disabled="${!okTel}">Enviar recibo por WhatsApp</a></div></div>`;
+    ${okTel ? `<p class="telok">WhatsApp: <b>${esc(telFmt(o.whatsapp))}</b> <button type="button" class="linkb" data-edtel>Cambiar</button></p>` : ""}
+    <div class="tel" ${okTel ? "hidden" : ""}><div class="field"><label for="t_${esc(o.id)}">WhatsApp de ${esc(o.cliente)}</label><input id="t_${esc(o.id)}" data-tel inputmode="tel" value="${esc(o.whatsapp || "")}" placeholder="300 123 4567" autocomplete="off"></div></div>
+    <a class="btn wa" data-send target="_blank" rel="noopener" href="${okTel ? waLink(o) : "#taller"}" aria-disabled="${!okTel}">Enviar recibo a ${esc(o.cliente)}</a></div></div>`;
 }
 function refresh(){
   if (!unlocked) return;
@@ -659,6 +662,7 @@ function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o 
     const hv = e.target.closest("[data-hv]"), tg = e.target.closest("[data-tg]"), sd = e.target.closest("[data-send]");
     if (hv) { const velasN = o.velas.map((v,i) => i === +hv.dataset.hv ? {...v, hecha: !v.hecha} : v); putOrder({...o, velas: velasN}); if (!o.velas[+hv.dataset.hv].hecha) toast("¡Muy bien! Vela lista"); }
     else if (tg) putOrder({...o, [tg.dataset.tg]: !o[tg.dataset.tg]});
+    else if (e.target.closest("[data-edtel]")) { const a = e.target.closest(".acts"); a.querySelector(".tel").hidden = false; a.querySelector(".telok").hidden = true; a.querySelector("[data-tel]").focus(); }
     else if (sd && sd.getAttribute("aria-disabled") === "true") { e.preventDefault(); const i = sd.closest(".acts").querySelector("[data-tel]"); i.focus(); toast("Escribe el WhatsApp del cliente"); }
     else if (sd) setTimeout(() => party("¡Recibo enviado!", `Le mandaste el recibo a ${o.cliente}.`), 400);
   });
@@ -811,7 +815,7 @@ function tablas(){
   return {ped, vel, cl:[["Cliente","WhatsApp","Pedidos","Velas","Total comprado","Último pedido"], ...Object.values(cli).map(c => [c.n, c.w, c.p, c.v, c.t, c.f])]};
 }
 const loadX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-$("xls").onclick = async () => {
+if ($("xls")) $("xls").onclick = async () => {
   if (!ORD.length) { toast("Todavía no hay pedidos"); return; }
   try {
     await loadX();
@@ -820,12 +824,12 @@ $("xls").onclick = async () => {
     XLSX.writeFile(wb, `Pedidos Velas de Mayan ${hoy()}.xlsx`);
   } catch (e) { toast("No se pudo descargar. Prueba “Copiar tabla”."); }
 };
-$("copyT").onclick = async () => {
+if ($("copyT")) $("copyT").onclick = async () => {
   if (!ORD.length) { toast("Todavía no hay pedidos"); return; }
   try { await navigator.clipboard.writeText(tablas().ped.map(r => r.join("\t")).join("\n")); toast("Tabla copiada. Pégala en Excel."); } catch (e) { toast("No se pudo copiar"); }
 };
 
-$("hojaL").href = HOJA_URL;
+if ($("hojaL")) $("hojaL").href = HOJA_URL;
 /* ====== inicio ====== */
 const start = d => {
   if (d?.shop?.b?.forma && d?.tal?.b?.forma) { Object.assign(shop, d.shop); Object.assign(shop.b, d.shop.b); Object.assign(tal, d.tal); Object.assign(tal.b, d.tal.b); shopW.render(); talW.render(); }
