@@ -237,6 +237,30 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
 .btn.del{background:#c0392b;box-shadow:0 5px 0 #8e2a20}
 .nh{font-size:24px;margin:4px 0 4px}
 #nuevos{margin-bottom:16px}
+.undo{margin-left:10px;border:0;border-radius:99px;background:var(--sun);color:#3a2620;font-weight:900;padding:6px 14px;min-height:40px}
+.todoh{background:var(--card);border-radius:28px;padding:18px;text-align:center;margin-bottom:16px}
+.todoh h4{font-size:clamp(28px,6vw,38px)}
+.todoh p{margin:6px 0 12px;color:var(--soft);font-weight:800}
+.bar2{height:18px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,#1fa855,#7bd88f);border-radius:99px}
+.tlist{display:grid;gap:14px}
+@media(min-width:760px){.tlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tv{background:var(--card);border-radius:28px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;box-shadow:0 8px 22px rgba(108,79,179,.1)}
+.tv .num{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-weight:900;color:var(--soft)}
+.tv .num span{background:var(--lavB);color:var(--lavT);border-radius:99px;padding:4px 14px;font-size:16px}
+.tv .tile{width:clamp(96px,26vw,124px);height:clamp(96px,26vw,124px);border-radius:24px}
+.tv .tile svg{width:80%;height:80%}
+.tv h5{font-family:var(--fd);font-size:26px;font-weight:600;margin:0 0 8px}
+.cc{display:flex;flex-direction:column;gap:6px}
+.cc span{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px}
+.cc i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--line)}
+.cc i.gl{background-image:radial-gradient(circle,#fff 0 1.2px,transparent 1.8px);background-size:7px 7px}
+.tv .btn{grid-column:1/-1;min-height:62px;font-size:20px}
+.tv .x2{display:inline-block;background:var(--sun);color:#3a2620;border-radius:99px;padding:2px 12px;font-weight:900;font-size:15px;margin-left:6px;vertical-align:middle}
+.listos{margin-top:22px}
+.listos h4{font-size:26px;margin-bottom:10px;text-align:center}
+.lo{background:var(--card);border-radius:24px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.lo b{font-family:var(--fd);font-size:22px;font-weight:600}
 .edbtn{border:0;background:none;color:var(--lavT);font-weight:900;text-decoration:underline;min-height:44px;align-self:center}
 .telok{margin:0;font-weight:800;color:var(--soft);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.telok b{color:var(--ink)}
 .done{margin-top:20px}
@@ -277,7 +301,7 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
 .think svg:nth-child(2){animation-delay:.15s}.think svg:nth-child(3){animation-delay:.3s}
 @keyframes hop{50%{transform:translateY(-14px)}}
 .linkb{border:0;background:none;color:var(--lavT);font-weight:900;text-decoration:underline;min-height:44px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:800;z-index:90;display:none;max-width:92%;text-align:center}
+.toast{pointer-events:auto;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:800;z-index:90;display:none;max-width:92%;text-align:center}
 </style>
 <section id="taller" aria-label="Taller de Mayan">
   <div class="tbar"><div class="wrap"><h2><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3Z" fill="#ffcf3f"/></svg>Taller de Mayan</h2><button type="button" id="tClose">Salir</button></div></div>
@@ -291,10 +315,11 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
   <div id="tallerV" class="tin" hidden>
     <h3 class="hola">¡Hola, Mayan!</h3>
     <div class="stats"><div><b id="sV">0</b><span>velas vendidas</span></div><div><b id="sG">$0</b><span>ya te pagaron</span></div><div><b id="sP">$0</b><span>te deben</span></div></div>
-    <div class="tabs"><button type="button" class="on" data-tab="ped">Mis pedidos</button><button type="button" data-tab="new">Nuevo pedido</button></div>
-    <div id="tabPed">
+    <div class="tabs"><button type="button" class="on" data-tab="todo">Por hacer</button><button type="button" data-tab="ped">Pedidos</button><button type="button" data-tab="new">Nuevo</button></div>
+    <div id="tabTodo"></div>
+    <div id="tabPed" hidden>
       <div class="foto" id="fotoBox"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="56" height="42" rx="10" fill="#fff"/><rect x="22" y="8" width="20" height="10" rx="4" fill="#fff"/><circle cx="32" cy="35" r="13" fill="#e5539a"/><circle cx="32" cy="35" r="7" fill="#fff"/><circle cx="50" cy="22" r="3" fill="#ffcf3f"/></svg><div><h4>¿Terminaste una vela?</h4><p>Tómale una foto y toca de qué cliente es.</p></div><label class="btn" for="fotoIn">Subir foto</label><input type="file" id="fotoIn" accept="image/*" hidden></div>
-      <div class="hacer" id="hacer"></div>
+      <div class="hacer" id="hacer" hidden></div>
       <div class="ords" id="ords"></div>
       <details class="done" id="doneW"><summary id="doneS">Pedidos entregados</summary><div class="ords" id="doneL"></div></details>
       <p class="hint" id="sync" style="margin-top:20px"></p>
@@ -543,7 +568,11 @@ $("pedido").addEventListener("change", e => { const i = e.target.dataset?.para; 
 
 /* ====== avisos ====== */
 let tt;
-function toast(m){ const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt); tt = setTimeout(() => t.style.display = "none", 2000); }
+function toast(m, undo){
+  const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(tt);
+  if (undo) { const b = document.createElement("button"); b.type = "button"; b.textContent = "Deshacer"; b.className = "undo"; b.onclick = () => { t.style.display = "none"; undo(); }; t.append(" ", b); }
+  tt = setTimeout(() => t.style.display = "none", undo ? 6000 : 2000);
+}
 function party(h, msg){
   $("partyH").textContent = h; $("partyT").textContent = msg; const p = $("party"); p.classList.add("open");
   for (let i = 0; i < 24; i++) {
@@ -639,7 +668,7 @@ addEventListener("hashchange", () => { if (location.hash === "#taller") openT();
 if (location.hash === "#taller") openT();
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  $("tabPed").hidden = b.dataset.tab !== "ped"; $("tabNew").hidden = b.dataset.tab !== "new";
+  $("tabTodo").hidden = b.dataset.tab !== "todo"; $("tabPed").hidden = b.dataset.tab !== "ped"; $("tabNew").hidden = b.dataset.tab !== "new";
 });
 
 const phone = t => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d[0] === "3") d = "57" + d; return d; };
@@ -681,7 +710,7 @@ function ordCard(o, i){
   if (EDIT && EDIT.id === o.id) return editCard(o, i);
   const n = cant(o), tel = phone(o.whatsapp), okTel = tel.length >= 10;
   return `<div class="ord" data-id="${esc(o.id)}"><div class="gh" style="background:${BANDS[i % BANDS.length]}"><h4>${esc(o.cliente)}</h4><span>${velas(n)} · ${money(n*PRECIO)}</span></div>
-    ${o.velas.map((v,vi) => rowHTML(v, {tag:"button", cls: v.hecha ? "ok" : "", attr:`type="button" data-hv="${vi}" aria-pressed="${!!v.hecha}"`, end:`<span class="st">${v.hecha ? "¡Lista!" : "Toca cuando la termines"}</span>`})).join("")}
+    ${o.velas.map((v,vi) => rowHTML(v, {cls: v.hecha ? "ok" : "", end:`<span class="st">${v.hecha ? "¡Lista!" : "Por hacer"}</span>`})).join("")}
     <div class="acts"><div class="two"><button type="button" data-tg="pagado" class="${o.pagado?"on":""}">${o.pagado ? "Ya pagó" : "¿Ya pagó?"}</button><button type="button" data-tg="entregado" class="${o.entregado?"on":""}">${o.entregado ? "Entregado" : "¿Entregado?"}</button></div>
     ${okTel ? `<p class="telok">WhatsApp: <b>${esc(telFmt(o.whatsapp))}</b> <button type="button" class="linkb" data-edtel>Cambiar</button></p>` : ""}
     <div class="tel" ${okTel ? "hidden" : ""}><div class="field"><label for="t_${esc(o.id)}">WhatsApp de ${esc(o.cliente)}</label><input id="t_${esc(o.id)}" data-tel inputmode="tel" value="${esc(o.whatsapp || "")}" placeholder="300 123 4567" autocomplete="off"></div></div>
@@ -701,8 +730,41 @@ function refresh(){
   $("doneW").hidden = !done.length;
   $("doneS").textContent = `Pedidos entregados (${done.length})`;
   $("doneL").innerHTML = done.map(ordCard).join("");
+  renderTodo();
   newSheet();
 }
+function colorChips(v){
+  const c = (h, t, gl) => `<span><i class="${gl ? "gl" : ""}" style="background-color:${h}"></i>${t}</span>`;
+  const o = v.forma === "osito", out = [];
+  out.push(c(COL[v.c1]?.[1] || "#ccc", o ? `Ositos: ${lc(v.c1)}` : `Corazón: ${lc(v.c1)}`));
+  if (v.c2) out.push(c(COL[v.c2]?.[1] || "#ccc", o ? `Cupcake: ${lc(v.c2)}` : `Abajo: ${lc(v.c2)}`));
+  if (v.esc) out.push(c(ESC[v.esc][1], `Escarcha: ${ESC[v.esc][0].toLowerCase()}`, true));
+  out.push(c(v.aroma === "lavanda" ? "#9c6ade" : "#e8b923", `Olor: ${aromaTxt(v.aroma).toLowerCase()}`));
+  return out.join("");
+}
+function renderTodo(){
+  const act = ORD.filter(o => !o.entregado).sort((a,b) => a.numero - b.numero);
+  const items = act.flatMap(o => o.velas.map((v,i) => ({o, v, i}))).filter(x => !x.v.hecha);
+  const total = act.reduce((a,o) => a + cant(o), 0), hechas = total - items.reduce((a,x) => a + x.v.q, 0);
+  const falta = total - hechas;
+  const listos = act.filter(o => o.velas.length && o.velas.every(v => v.hecha));
+  $("tabTodo").innerHTML = `<div class="todoh">${falta ? `<h4>Te faltan ${velas(falta)}</h4><p>Ya hiciste ${hechas} de ${total}. ¡Tú puedes!</p>` : `<h4>¡Hiciste todas las velas!</h4><p>${total ? "Ahora avísale a tus clientes que ya están listas." : "Cuando llegue un pedido nuevo, aquí sale lo que tienes que hacer."}</p>`}${total ? `<div class="bar2"><i style="width:${Math.round(hechas/total*100)}%"></i></div>` : ""}</div>
+    <div class="tlist">${items.map((x,k) => `<div class="tv" data-id="${esc(x.o.id)}"><div class="num">Vela ${k+1}<span>Para ${esc(x.v.para || x.o.cliente)}</span></div><span class="tile ${x.v.aroma}">${candle(x.v)}</span><div><h5>${x.v.forma === "osito" ? "Osito" : "Corazón"}${x.v.q > 1 ? `<span class="x2">Haz ${x.v.q}</span>` : ""}</h5><div class="cc">${colorChips(x.v)}</div></div><button type="button" class="btn wa" data-done="${x.i}">¡Ya la hice!</button></div>`).join("")}</div>
+    ${listos.length ? `<div class="listos"><h4>Listos para avisar</h4>${listos.map(o => { const ok = phone(o.whatsapp).length >= 10; return `<div class="lo" data-id="${esc(o.id)}"><b>${esc(o.cliente)} · ${velas(cant(o))}</b>${ok ? `<a class="btn wa" data-send target="_blank" rel="noopener" href="${waLink(o)}">Avisarle a ${esc(o.cliente)}</a>` : `<p class="hint">Falta el WhatsApp de ${esc(o.cliente)}. Ponlo en Pedidos.</p>`}<button type="button" class="btn ghost" data-ent>Ya se lo entregué</button></div>`; }).join("")}</div>` : ""}`;
+}
+$("tabTodo").addEventListener("click", e => {
+  const c = e.target.closest("[data-id]"); if (!c) return;
+  const o = ORD.find(x => x.id === c.dataset.id); if (!o) return;
+  const d = e.target.closest("[data-done]");
+  if (d) {
+    const velasN = o.velas.map((v,i) => i === +d.dataset.done ? {...v, hecha:true} : v);
+    putOrder({...o, velas: velasN});
+    const undo = () => { const cur = ORD.find(x => x.id === o.id); if (cur) putOrder({...cur, velas: cur.velas.map((v,i) => i === +d.dataset.done ? {...v, hecha:false} : v)}); };
+    if (velasN.every(v => v.hecha)) { party("¡Terminaste!", `Ya hiciste todo el pedido de ${o.cliente}. Ahora avísale.`); }
+    else toast("¡Muy bien! Una menos", undo);
+  } else if (e.target.closest("[data-ent]")) { putOrder({...o, entregado:true}); toast(`¡Listo! Entregado a ${o.cliente}`); }
+  else if (e.target.closest("[data-send]")) setTimeout(() => party("¡Mensaje listo!", `Toca Enviar en WhatsApp para que le llegue a ${o.cliente}.`), 400);
+});
 function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o => o.id === c.dataset.id); }
 ["ords","doneL"].forEach(id => {
   $(id).addEventListener("click", e => {
