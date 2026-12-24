@@ -294,7 +294,6 @@ footer{padding:24px 0 40px;text-align:center;color:var(--soft);font-weight:700}
     <div class="tabs"><button type="button" class="on" data-tab="ped">Mis pedidos</button><button type="button" data-tab="new">Nuevo pedido</button></div>
     <div id="tabPed">
       <div class="foto" id="fotoBox"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="14" width="56" height="42" rx="10" fill="#fff"/><rect x="22" y="8" width="20" height="10" rx="4" fill="#fff"/><circle cx="32" cy="35" r="13" fill="#e5539a"/><circle cx="32" cy="35" r="7" fill="#fff"/><circle cx="50" cy="22" r="3" fill="#ffcf3f"/></svg><div><h4>¿Terminaste una vela?</h4><p>Tómale una foto y toca de qué cliente es.</p></div><label class="btn" for="fotoIn">Subir foto</label><input type="file" id="fotoIn" accept="image/*" hidden></div>
-      <div id="nuevos"></div>
       <div class="hacer" id="hacer"></div>
       <div class="ords" id="ords"></div>
       <details class="done" id="doneW"><summary id="doneS">Pedidos entregados</summary><div class="ords" id="doneL"></div></details>
@@ -534,7 +533,7 @@ $("pedido").addEventListener("click", e => {
     const guardar = API_URL ? Promise.race([api({accion:"nuevo", pedido}), new Promise(r => setTimeout(r, 6000))]).catch(() => {}) : Promise.resolve();
     guardar.then(() => {
       shop.cart = []; shopSheet();
-      toast("¡Listo! Ahora toca Enviar en WhatsApp para que le llegue a Mayan.");
+      toast("¡Gracias! Ahora toca Enviar en WhatsApp.");
       location.href = url;
     });
   }
@@ -576,7 +575,7 @@ async function cargar(){
   if (!API_URL || !KEY) return;
   try {
     const d = await traer(KEY);
-    if (d.ok) { ORD = d.pedidos; saveLocal(); lastSync = Date.now(); refresh(); setSync("Conectado a la hoja · actualizado " + new Date().toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"})); }
+    if (d.ok) { ORD = d.pedidos; ORD.filter(o => o.confirmado === false).forEach(o => { o.confirmado = true; api({accion:"guardar", clave:KEY, pedido:{...o, detalle: detalleTxt(o)}}).catch(() => {}); }); saveLocal(); lastSync = Date.now(); refresh(); setSync("Conectado a la hoja · actualizado " + new Date().toLocaleTimeString("es-CO", {hour:"numeric", minute:"2-digit"})); }
     else setSync("No se pudo leer la hoja");
   } catch (e) { setSync("Sin internet · mostrando lo último guardado"); }
 }
@@ -628,7 +627,7 @@ async function tryKey(k){
   if (!API_URL) { if (await sha(k) === CLAVE_HASH) { KEY = k; unlocked = true; show(); } else wrongKey(); return; }
   try {
     const d = await traer(k);
-    if (d.ok) { KEY = k; ORD = d.pedidos; saveLocal(); unlocked = true; show(); setSync("Conectado a la hoja"); }
+    if (d.ok) { KEY = k; ORD = d.pedidos; saveLocal(); unlocked = true; show(); setSync("Conectado a la hoja"); cargar(); }
     else wrongKey();
   } catch (e) { toast("Sin internet. Revisa la conexión e intenta otra vez."); entry = []; slots(); }
 }
@@ -690,14 +689,12 @@ function ordCard(o, i){
 }
 function refresh(){
   if (!unlocked) return;
-  const OK = ORD.filter(o => o.confirmado !== false);
+  const OK = ORD;
   $("sV").textContent = OK.reduce((a,o) => a + cant(o), 0);
   $("sG").textContent = money(OK.filter(o => o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
   $("sP").textContent = money(OK.filter(o => !o.pagado).reduce((a,o) => a + cant(o)*PRECIO, 0));
-  const nuevos = ORD.filter(o => o.confirmado === false).sort((a,b) => a.numero - b.numero);
-  $("nuevos").innerHTML = nuevos.length ? `<h4 class="nh">Pedidos nuevos por confirmar (${nuevos.length})</h4><p class="hint left" style="margin:0 0 12px">Llegaron por la página. Revisa que el cliente te haya escrito por WhatsApp.</p><div class="ords">${nuevos.map(nuevoCard).join("")}</div>` : "";
-  const act = ORD.filter(o => !o.entregado && o.confirmado !== false).sort((a,b) => a.numero - b.numero);
-  const done = ORD.filter(o => o.entregado && o.confirmado !== false).sort((a,b) => b.numero - a.numero);
+  const act = ORD.filter(o => !o.entregado).sort((a,b) => a.numero - b.numero);
+  const done = ORD.filter(o => o.entregado).sort((a,b) => b.numero - a.numero);
   const pend = act.flatMap(o => o.velas.filter(v => !v.hecha));
   $("hacer").innerHTML = act.length ? (pend.length ? hayQue(pend).replace('class="hay"','style="all:unset;display:block"').replace("Hay que hacer", `Te faltan ${velas(pend.reduce((a,v) => a + v.q, 0))} por hacer`) : `<h4>¡Ya hiciste todas las velas!</h4><p class="hint" style="text-align:left">Ahora márcalas como entregadas cuando las lleves.</p>`) : `<h4>No tienes pedidos activos</h4><p class="hint" style="text-align:left">Toca “Nuevo pedido” para agregar uno.</p>`;
   $("ords").innerHTML = act.map(ordCard).join("");
@@ -746,13 +743,6 @@ function findOrd(el){ const c = el.closest("[data-id]"); return c && ORD.find(o 
     if (!e.target.matches("[data-tel]")) return;
     const o = findOrd(e.target); if (o && o.whatsapp !== e.target.value.trim()) putOrder({...o, whatsapp: e.target.value.trim()});
   });
-});
-
-$("nuevos").addEventListener("click", e => {
-  const c = e.target.closest("[data-nid]"); if (!c) return;
-  const o = ORD.find(x => x.id === c.dataset.nid); if (!o) return;
-  if (e.target.closest("[data-conf]")) { putOrder({...o, confirmado: true}); toast(`Pedido de ${o.cliente} confirmado`); }
-  else if (e.target.closest("[data-noconf]")) { delOrder(o.id); toast("Pedido borrado"); }
 });
 
 /* nuevo pedido */
